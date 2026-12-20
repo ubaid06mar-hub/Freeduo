@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cloud-synced learner profile and preferences for a Google-authenticated Pengo user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name shown on profile and league ladder."
+        },
+        "handle": {
+          "type": "string",
+          "description": "Learner handle derived from display name."
+        },
+        "avatarColorHex": {
+          "type": "string",
+          "description": "Selected hex color for the penguin avatar ring."
+        },
+        "avatarHat": {
+          "type": "string",
+          "description": "Equipped free penguin accessory ID."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive active learning days."
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "description": "Date string (yyyy-MM-dd) when user last practiced."
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Cumulative XP earned across all courses."
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Cumulative free gems earned."
+        },
+        "activeCourseId": {
+          "type": "string",
+          "description": "Currently active course identifier."
+        },
+        "dailyGoalXp": {
+          "type": "integer",
+          "description": "Daily XP goal selected by the learner."
+        },
+        "exercisesWithoutHints": {
+          "type": "integer",
+          "description": "Count of exercises completed without hints."
+        },
+        "leagueJoined": {
+          "type": "boolean",
+          "description": "Whether the learner has joined the practice league."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Whether initial course onboarding has been completed."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Audio effects preference."
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Haptic feedback preference."
+        },
+        "snowfallEnabled": {
+          "type": "boolean",
+          "description": "Ambient snowfall preference."
+        },
+        "enrolledCourseIds": {
+          "type": "array",
+          "description": "List of enrolled course IDs (bounded to 60 entries)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "handle",
+        "avatarColorHex",
+        "avatarHat",
+        "streakDays",
+        "lastActiveDate",
+        "totalXp",
+        "gems",
+        "activeCourseId",
+        "dailyGoalXp",
+        "exercisesWithoutHints",
+        "leagueJoined",
+        "onboardingCompleted",
+        "soundEnabled",
+        "hapticsEnabled",
+        "snowfallEnabled",
+        "enrolledCourseIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Cloud-synced completion record for a single stage node.",
+      "type": "object",
+      "properties": {
+        "courseId": {
+          "type": "string",
+          "description": "Course identifier."
+        },
+        "sectionIndex": {
+          "type": "integer",
+          "description": "Zero-based section index."
+        },
+        "unitIndex": {
+          "type": "integer",
+          "description": "Zero-based unit index."
+        },
+        "nodeIndex": {
+          "type": "integer",
+          "description": "Zero-based node index."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Number of times this node was completed."
+        },
+        "bestAccuracy": {
+          "type": "integer",
+          "description": "Highest accuracy percentage (0-100)."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Earned star rating (0-3)."
+        },
+        "legendary": {
+          "type": "boolean",
+          "description": "Whether 100% accuracy was achieved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "courseId",
+        "sectionIndex",
+        "unitIndex",
+        "nodeIndex",
+        "completedCount",
+        "bestAccuracy",
+        "stars",
+        "legendary",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "UserProfile"
+      },
+      "description": "Per-user private learner profile synced exclusively for Google-authenticated users."
+    },
+    "/users/{userId}/lesson_progress/{lessonKey}": {
+      "schema": {
+        "$ref": "LessonProgress"
+      },
+      "description": "Per-user stage completion records nested under the owner's user document."
+    }
+  }
+}

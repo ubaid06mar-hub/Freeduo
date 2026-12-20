@@ -1,0 +1,8 @@
+{
+  "name": "Remix PenguinLingo Free",
+  "description": "Enjoy unlimited, offline language learning with fun penguin animations and zero limits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

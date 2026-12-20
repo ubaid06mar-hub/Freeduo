@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Pengo</string>
+    <string name="tagline_unlimited">Unlimited • Free • Offline</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_quests">Quests</string>
+    <string name="nav_leagues">Leagues</string>
+    <string name="nav_characters">Characters</string>
+    <string name="nav_feed">Feed</string>
+    <string name="nav_more">More</string>
+    <string name="btn_continue">CONTINUE</string>
+    <string name="btn_check">CHECK</string>
+    <string name="btn_start">START</string>
+    <string name="btn_got_it">GOT IT</string>
+    <string name="btn_jump_here">JUMP HERE</string>
+    <string name="btn_practice">PRACTICE</string>
+    <string name="unlimited_hearts">Unlimited energy • Always free</string>
+    <string name="offline_ready">Saved offline</string>
+</resources>

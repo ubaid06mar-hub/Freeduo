@@ -1,0 +1,199 @@
+package com.example.data.cloud
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.util.Log
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.example.R
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.auth
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+
+/**
+ * Unwraps nested ContextWrappers (e.g., Compose AlertDialog / ModalBottomSheet ContextThemeWrapper)
+ * to retrieve the hosting Activity for Credential Manager calls.
+ */
+tailrec fun Context?.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/**
+ * Lightweight local session tracker for Guest mode (strictly device-local, zero Firebase auth calls).
+ */
+class GuestSessionStore(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("pengo_session", Context.MODE_PRIVATE)
+
+    var isGuestActive: Boolean
+        get() = prefs.getBoolean(KEY_GUEST_ACTIVE, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_GUEST_ACTIVE, value).apply()
+        }
+
+    companion object {
+        private const val KEY_GUEST_ACTIVE = "guest_active"
+    }
+}
+
+sealed interface PengoSession {
+    data object NeedsAuth : PengoSession
+    data object Guest : PengoSession
+    data class GoogleUser(val user: FirebaseUser) : PengoSession {
+        val uid: String get() = user.uid
+    }
+
+    val key: String
+        get() = when (this) {
+            NeedsAuth -> "auth"
+            Guest -> "guest"
+            is GoogleUser -> "google_${user.uid}"
+        }
+}
+
+/**
+ * Silent auto sign-in on startup using GetGoogleIdOption in its own GetCredentialRequest.
+ */
+fun attemptAutoSignIn(
+    context: Context,
+    credentialManager: CredentialManager,
+    scope: CoroutineScope,
+    onAuthSuccess: (FirebaseUser) -> Unit,
+    onUnauthenticated: () -> Unit
+) {
+    val existing = Firebase.auth.currentUser
+    if (existing != null) {
+        onAuthSuccess(existing)
+        return
+    }
+    val activity = context.findActivity() ?: run {
+        onUnauthenticated()
+        return
+    }
+    val clientId = try {
+        context.getString(R.string.default_web_client_id)
+    } catch (_: Exception) {
+        onUnauthenticated()
+        return
+    }
+    val googleIdOption = GetGoogleIdOption.Builder()
+        .setFilterByAuthorizedAccounts(true)
+        .setServerClientId(clientId)
+        .setAutoSelectEnabled(true)
+        .build()
+    val request = GetCredentialRequest.Builder()
+        .addCredentialOption(googleIdOption)
+        .build()
+    scope.launch {
+        try {
+            val cred = credentialManager.getCredential(activity, request).credential
+            if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
+                val result = Firebase.auth.signInWithCredential(
+                    GoogleAuthProvider.getCredential(token, null)
+                ).await()
+                val user = result.user
+                if (user != null) onAuthSuccess(user) else onUnauthenticated()
+            } else {
+                onUnauthenticated()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            onUnauthenticated()
+        }
+    }
+}
+
+/**
+ * Interactive Google Sign-In / Sign-Up using GetSignInWithGoogleOption in its own GetCredentialRequest.
+ */
+fun launchGoogleSignIn(
+    context: Context,
+    credentialManager: CredentialManager,
+    scope: CoroutineScope,
+    onAuthSuccess: (FirebaseUser) -> Unit,
+    onAuthError: (String) -> Unit,
+    onAuthCancelled: () -> Unit
+) {
+    val activity = context.findActivity() ?: run {
+        onAuthError("Unable to launch Google Sign-In without an Activity context.")
+        return
+    }
+    val clientId = try {
+        context.getString(R.string.default_web_client_id)
+    } catch (_: Exception) {
+        onAuthError("Google Sign-In configuration missing.")
+        return
+    }
+    val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
+    val request = GetCredentialRequest.Builder()
+        .addCredentialOption(signInOption)
+        .build()
+    scope.launch {
+        try {
+            val cred = credentialManager.getCredential(activity, request).credential
+            if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
+                val result = Firebase.auth.signInWithCredential(
+                    GoogleAuthProvider.getCredential(token, null)
+                ).await()
+                val user = result.user
+                if (user != null) {
+                    onAuthSuccess(user)
+                } else {
+                    onAuthError("Sign in returned an empty user session.")
+                }
+            } else {
+                onAuthError("Unexpected credential type received.")
+            }
+        } catch (e: GetCredentialCancellationException) {
+            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
+            onAuthCancelled()
+        } catch (e: CancellationException) {
+            // Rethrow so LeftCompositionCancellationException on AuthScreen unmount never logs as failure
+            throw e
+        } catch (e: Exception) {
+            Log.e("Auth", "Google Sign-In failed", e)
+            onAuthError(e.localizedMessage ?: "Google Sign-In failed. Please try again.")
+        }
+    }
+}
+
+/**
+ * Clears Credential Manager state and signs out of Firebase Auth safely inside NonCancellable.
+ */
+fun signOutGoogle(
+    credentialManager: CredentialManager,
+    scope: CoroutineScope,
+    onComplete: () -> Unit = {}
+) {
+    scope.launch {
+        withContext(NonCancellable) {
+            try {
+                credentialManager.clearCredentialState(ClearCredentialStateRequest())
+            } catch (e: Exception) {
+                Log.w("Auth", "Failed to clear credential state: ${e.message}")
+            } finally {
+                Firebase.auth.signOut()
+                onComplete()
+            }
+        }
+    }
+}

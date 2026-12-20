@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40 &&
+             data.avatarColorHex is string && data.avatarColorHex.size() >= 4 && data.avatarColorHex.size() <= 10 &&
+             data.avatarHat is string && data.avatarHat.size() >= 1 && data.avatarHat.size() <= 24 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 100000 &&
+             data.lastActiveDate is string && data.lastActiveDate.size() <= 16 &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.gems is int && data.gems >= 0 && data.gems <= 10000000 &&
+             data.activeCourseId is string && data.activeCourseId.size() >= 1 && data.activeCourseId.size() <= 40 &&
+             data.dailyGoalXp is int && data.dailyGoalXp >= 5 && data.dailyGoalXp <= 200 &&
+             data.exercisesWithoutHints is int && data.exercisesWithoutHints >= 0 && data.exercisesWithoutHints <= 10000000 &&
+             data.leagueJoined is bool &&
+             data.onboardingCompleted is bool &&
+             data.soundEnabled is bool &&
+             data.hapticsEnabled is bool &&
+             data.snowfallEnabled is bool &&
+             data.enrolledCourseIds is list && data.enrolledCourseIds.size() <= 60 &&
+             (data.enrolledCourseIds.size() == 0 || data.enrolledCourseIds[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLessonProgress(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 40 &&
+             data.sectionIndex is int && data.sectionIndex >= 0 && data.sectionIndex <= 100 &&
+             data.unitIndex is int && data.unitIndex >= 0 && data.unitIndex <= 100 &&
+             data.nodeIndex is int && data.nodeIndex >= 0 && data.nodeIndex <= 200 &&
+             data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 100000 &&
+             data.bestAccuracy is int && data.bestAccuracy >= 0 && data.bestAccuracy <= 100 &&
+             data.stars is int && data.stars >= 0 && data.stars <= 3 &&
+             data.legendary is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'handle', 'avatarColorHex', 'avatarHat',
+                         'streakDays', 'lastActiveDate', 'totalXp', 'gems', 'activeCourseId',
+                         'dailyGoalXp', 'exercisesWithoutHints', 'leagueJoined', 'onboardingCompleted',
+                         'soundEnabled', 'hapticsEnabled', 'snowfallEnabled', 'enrolledCourseIds',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'handle', 'avatarColorHex', 'avatarHat',
+                         'streakDays', 'lastActiveDate', 'totalXp', 'gems', 'activeCourseId',
+                         'dailyGoalXp', 'exercisesWithoutHints', 'leagueJoined', 'onboardingCompleted',
+                         'soundEnabled', 'hapticsEnabled', 'snowfallEnabled', 'enrolledCourseIds',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'handle', 'avatarColorHex', 'avatarHat',
+                         'streakDays', 'lastActiveDate', 'totalXp', 'gems', 'activeCourseId',
+                         'dailyGoalXp', 'exercisesWithoutHints', 'leagueJoined', 'onboardingCompleted',
+                         'soundEnabled', 'hapticsEnabled', 'snowfallEnabled', 'enrolledCourseIds',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /lesson_progress/{lessonKey} {
+        allow get: if isOwner(userId) && isValidId(lessonKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(lessonKey) &&
+                         incoming().keys().hasAll([
+                           'courseId', 'sectionIndex', 'unitIndex', 'nodeIndex',
+                           'completedCount', 'bestAccuracy', 'stars', 'legendary',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'courseId', 'sectionIndex', 'unitIndex', 'nodeIndex',
+                           'completedCount', 'bestAccuracy', 'stars', 'legendary',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidLessonProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(lessonKey) &&
+                         isValidLessonProgress(incoming()) &&
+                         incoming().courseId == existing().courseId &&
+                         incoming().sectionIndex == existing().sectionIndex &&
+                         incoming().unitIndex == existing().unitIndex &&
+                         incoming().nodeIndex == existing().nodeIndex &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completedCount', 'bestAccuracy', 'stars', 'legendary', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(lessonKey);
+      }
+    }
+  }
+}
