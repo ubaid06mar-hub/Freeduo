@@ -144,7 +144,7 @@ fun CoursePickerScreen(
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
                     .background(PengoBg)
-                    .border(2.dp, PengoBorder, RoundedCornerShape(16.dp))
+                    .border(1.dp, PengoBorder, RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 Text(
@@ -187,7 +187,7 @@ fun CoursePickerScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (active) PengoBlueBgTint else PengoBg)
-                        .border(2.dp, if (active) PengoBlue else PengoBorder, RoundedCornerShape(12.dp))
+                        .border(1.dp, if (active) PengoBlue.copy(alpha = 0.7f) else PengoBorder, RoundedCornerShape(12.dp))
                         .clickable { selectedFilter = f }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) {
@@ -244,7 +244,7 @@ fun CoursePickerScreen(
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(16.dp))
                                         .background(if (selected) PengoBlueBgTint else PengoSurface)
-                                        .border(2.dp, if (selected) PengoBlue else PengoBorder, RoundedCornerShape(16.dp))
+                                        .border(1.dp, if (selected) PengoBlue.copy(alpha = 0.75f) else PengoBorder, RoundedCornerShape(16.dp))
                                         .clickable { selectedCourseId = targetId }
                                         .padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -258,11 +258,7 @@ fun CoursePickerScreen(
                                         fontWeight = FontWeight.ExtraBold,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    val badgeColor = when (item.badge) {
-                                        "RIVAL BOT" -> Color(0xFFFF4B4B)
-                                        "BOTS!" -> Color(0xFF00CD9C)
-                                        else -> PengoGreen
-                                    }
+                                    val badgeColor = if (item.badge == "CHESS BOTS") Color(0xFF0FD1A4) else PengoGreen
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))

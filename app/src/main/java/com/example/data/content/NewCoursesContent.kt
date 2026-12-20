@@ -50,6 +50,8 @@ object NewCoursesContent {
                             PathNodeData(
                                 0, "Addition Sprint", PathNodeType.STAR,
                                 listOf(
+                                    Exercise("m_learn1", ExerciseType.LEARN_CARD, "LEARN FIRST • MATH", "Split numbers to add & multiply fast", "27 + 15 = 42  •  7 × 8 = 56", "Mental trick", correctAnswer = "Break tens & ones apart", hint = "27 + 10 = 37, then + 5 = 42. For order of operations, multiply before adding."),
+                                    Exercise("m_learn2", ExerciseType.LEARN_CARD, "LEARN FIRST • FRACTIONS", "Fractions as percentages", "1/2 = 50%  •  1/4 = 25%  •  3/4 = 75%", "1/5 = 20%  •  1 = 100%", correctAnswer = "Divide 100 by the bottom number", hint = "Knowing common fraction-to-percent pairs saves time."),
                                     Exercise("m_1", ExerciseType.MULTIPLE_CHOICE, "SOLVE FAST", "What is 27 + 15?", "27 + 15 = ?", options = listOf("42", "41", "39", "44"), correctAnswer = "42", hint = "27 + 10 = 37, then + 5 = 42."),
                                     Exercise("m_2", ExerciseType.MULTIPLE_CHOICE, "MULTIPLY", "What is 7 × 8?", "7 × 8 = ?", options = listOf("56", "54", "48", "64"), correctAnswer = "56"),
                                     Exercise("m_3", ExerciseType.MATCH_PAIRS, "MATCH EQUALS", "Match equivalent fractions", pairs = listOf(
@@ -118,6 +120,7 @@ object NewCoursesContent {
                             PathNodeData(
                                 0, "Notes & Rhythm", PathNodeType.STAR,
                                 listOf(
+                                    Exercise("mu_learn1", ExerciseType.LEARN_CARD, "LEARN FIRST • MUSIC", "Major vs Minor & Solfège", "C–E–G (Major)  •  C–E♭–G (Minor)", "C=Do  D=Re  E=Mi  F=Fa  G=Sol", musicFrequenciesHz = listOf(261.63, 329.63, 392.00), musicNoteLabel = "C – E – G", correctAnswer = "Major sounds bright, Minor sounds moody", hint = "Tap listen to hear a bright Major triad before the ear check."),
                                     Exercise(
                                         "mu_1", ExerciseType.MUSIC_NOTE, "EAR TRAINING",
                                         "Listen to this chord. Does it sound bright (Major) or moody (Minor)?",
@@ -200,6 +203,7 @@ object NewCoursesContent {
                             PathNodeData(
                                 0, "Back-Rank Mate", PathNodeType.STAR,
                                 listOf(
+                                    Exercise("ch_learn1", ExerciseType.LEARN_CARD, "LEARN FIRST • CHESS", "Piece values & Back-Rank mate", "♕ Queen = 9  •  ♖ Rook = 5  •  ♗/♘ = 3", "Back-rank mate traps the King", correctAnswer = "Slide Rook to row 0 to mate", hint = "Always scan for undefended pieces and open top rows."),
                                     Exercise(
                                         "ch_1", ExerciseType.CHESS_PUZZLE, "CHECKMATE IN 1",
                                         "Move the White Rook (♖) to deliver checkmate on the top rank!",

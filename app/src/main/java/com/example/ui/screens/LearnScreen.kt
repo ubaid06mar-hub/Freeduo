@@ -128,7 +128,6 @@ fun LearnScreen(
     onOpenNode: (Int, Int, PathNodeData) -> Unit,
     onOpenShop: () -> Unit,
     onOpenChessBots: () -> Unit,
-    onOpenTechRival: (String) -> Unit,
     onOpenSpeedBlitz: () -> Unit
 ) {
     val activeEnrollment = enrolledCourses.firstOrNull { it.courseId == course.id }
@@ -190,83 +189,65 @@ fun LearnScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp, start = 16.dp, end = 16.dp)
             ) {
-                // Quick-Launch Arcade Strip: Chess Bots, VS CHAD.GPT, Speed Blitz!
+                // Minimal Quick-Action Row: Chess Bots (only bot!) & Speed Blitz
                 item(key = "arcade_strip") {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(bottom = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        ArcadeMiniCard(
-                            emoji = "♟️",
+                        MinimalActionPill(
                             title = "Chess Bots",
-                            subtitle = "5 ELO bots",
-                            accent = Color(0xFF00CD9C),
+                            subtitle = "5 offline levels",
+                            accent = Color(0xFF0FD1A4),
                             onClick = onOpenChessBots,
                             modifier = Modifier.weight(1f).testTag("arcade_chess_bots")
-                        )
-                        ArcadeMiniCard(
-                            emoji = "🤖",
-                            title = "CHAD.GPT",
-                            subtitle = "Tech Rival",
-                            accent = Color(0xFFFF4B4B),
-                            onClick = {
-                                val topic = if (course.id in setOf("python", "ai_basics", "web_dev", "cybersecurity", "linux_cli")) course.id else "ai_basics"
-                                onOpenTechRival(topic)
-                            },
-                            modifier = Modifier.weight(1f).testTag("arcade_tech_rival")
-                        )
-                        ArcadeMiniCard(
-                            emoji = "⚡",
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.EmojiEvents,
+                                contentDescription = null,
+                                tint = Color(0xFF0FD1A4),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        MinimalActionPill(
                             title = "60s Blitz",
-                            subtitle = "Combo XP",
-                            accent = PengoOrange,
+                            subtitle = "Quick review",
+                            accent = PengoBlue,
                             onClick = onOpenSpeedBlitz,
                             modifier = Modifier.weight(1f).testTag("arcade_speed_blitz")
-                        )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Star,
+                                contentDescription = null,
+                                tint = PengoBlue,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
 
-                // Contextual Hero Banner when inside Chess or Tech courses!
+                // Subtle contextual Chess Bot banner when inside the Chess course
                 if (course.id == "chess") {
                     item(key = "chess_hero_banner") {
                         PengoCard(
-                            containerColor = Color(0xFF00CD9C).copy(alpha = 0.16f),
-                            borderColor = Color(0xFF00CD9C),
+                            containerColor = Color(0xFF0FD1A4).copy(alpha = 0.10f),
+                            borderColor = Color(0xFF0FD1A4).copy(alpha = 0.45f),
+                            borderWidth = 1.dp,
+                            lipDepth = 2.dp,
                             onClick = onOpenChessBots,
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                AnimatedPenguinCanvas(size = 54.dp, mood = PenguinMood.COOL, hat = "crown", celebrating = true, interactive = false)
+                                AnimatedPenguinCanvas(size = 50.dp, mood = PenguinMood.COOL, hat = "crown", celebrating = true, interactive = false)
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("PLAY REAL 8×8 CHESS BOTS", color = Color(0xFF00CD9C), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("Waddles (400) → GM Pengo (1900 ELO) • Offline!", color = PengoTextSecondary, fontSize = 12.sp)
-                                }
-                            }
-                        }
-                    }
-                } else if (course.id in setOf("python", "ai_basics", "web_dev", "cybersecurity", "linux_cli")) {
-                    item(key = "rival_hero_banner") {
-                        PengoCard(
-                            containerColor = Color(0xFFFF4B4B).copy(alpha = 0.15f),
-                            borderColor = Color(0xFFFF4B4B),
-                            onClick = { onOpenTechRival(course.id) },
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                ChadGptAvatar(size = 52.dp, mood = "RAGE")
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("DUEL CHAD.GPT (HATES YOU!)", color = Color(0xFFFF4B4B), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("He uses ChatGPT for everything — crush his ego!", color = PengoTextSecondary, fontSize = 12.sp)
+                                    Text("Play Chess Bots", color = PengoTextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Text("8×8 offline • 400 to 1900 ELO", color = PengoTextSecondary, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -519,19 +500,18 @@ private fun LearnTopBar(
         ) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(PengoPink.copy(alpha = 0.18f))
-                    .border(1.5.dp, PengoPink, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 5.dp, vertical = 2.dp),
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(PengoPink.copy(alpha = 0.14f))
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Rounded.AllInclusive, contentDescription = "Unlimited Energy", tint = PengoPink, modifier = Modifier.size(16.dp))
             }
             Text(
-                text = "FREE",
+                text = "Free",
                 color = PengoPink,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -651,7 +631,7 @@ private fun CourseSwitcherDrawer(
             }
         }
         Spacer(Modifier.height(8.dp))
-        HorizontalDivider(color = PengoBorder, thickness = 2.dp)
+        HorizontalDivider(color = PengoBorder.copy(alpha = 0.65f), thickness = 1.dp)
     }
 }
 
@@ -674,17 +654,17 @@ private fun SnowCappedUnitBanner(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(86.dp)
-                    .offset(y = 4.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .height(78.dp)
+                    .offset(y = 3.dp)
+                    .clip(RoundedCornerShape(20.dp))
                     .background(unit.accentLipColor)
             )
             // Face
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(86.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .height(78.dp)
+                    .clip(RoundedCornerShape(20.dp))
                     .background(unit.accentColor),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -697,17 +677,17 @@ private fun SnowCappedUnitBanner(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        unit.subtitle.uppercase(Locale.US),
-                        color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.8.sp
+                        unit.subtitle,
+                        color = Color.White.copy(alpha = 0.82f),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.3.sp
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         unit.title,
                         color = Color.White,
-                        fontSize = 19.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -717,14 +697,14 @@ private fun SnowCappedUnitBanner(
                 // Vertical divider + Guidebook button
                 Box(
                     modifier = Modifier
-                        .width(2.dp)
-                        .height(86.dp)
-                        .background(unit.accentLipColor.copy(alpha = 0.5f))
+                        .width(1.dp)
+                        .height(48.dp)
+                        .background(Color.White.copy(alpha = 0.24f))
                 )
                 Box(
                     modifier = Modifier
                         .testTag("unit_guidebook_button")
-                        .size(width = 66.dp, height = 86.dp)
+                        .size(width = 62.dp, height = 78.dp)
                         .clickable(onClick = onClickGuidebook),
                     contentAlignment = Alignment.Center
                 ) {
@@ -732,36 +712,30 @@ private fun SnowCappedUnitBanner(
                         imageVector = Icons.Rounded.MenuBook,
                         contentDescription = "Open Unit Guidebook",
                         tint = Color.White,
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.size(26.dp)
                     )
                 }
             }
         }
 
-        // Cute fluffy snow cap resting on top of the unit banner! (matches screenshot 6!)
+        // Soft minimalist snow accent
         if (showSnow) {
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(22.dp)
+                    .height(16.dp)
                     .align(Alignment.TopCenter)
             ) {
                 val w = size.width
                 val snowPath = Path().apply {
-                    moveTo(w * 0.03f, 16f)
-                    cubicTo(w * 0.12f, -2f, w * 0.25f, 4f, w * 0.32f, 14f)
-                    cubicTo(w * 0.42f, -4f, w * 0.58f, -2f, w * 0.67f, 14f)
-                    cubicTo(w * 0.74f, 4f, w * 0.81f, 4f, w * 0.82f, 18f)
-                    lineTo(w * 0.03f, 18f)
+                    moveTo(w * 0.05f, 14f)
+                    cubicTo(w * 0.14f, 0f, w * 0.25f, 4f, w * 0.33f, 12f)
+                    cubicTo(w * 0.43f, -2f, w * 0.56f, 0f, w * 0.65f, 12f)
+                    cubicTo(w * 0.72f, 4f, w * 0.78f, 5f, w * 0.80f, 14f)
+                    lineTo(w * 0.05f, 14f)
                     close()
                 }
-                drawPath(snowPath, color = Color(0xFFDCEEF8))
-                // Small right cap over guidebook
-                drawOval(
-                    color = Color(0xFFDCEEF8),
-                    topLeft = Offset(w * 0.84f, 2f),
-                    size = Size(w * 0.13f, 18f)
-                )
+                drawPath(snowPath, color = Color(0xFFDCEEF8).copy(alpha = 0.90f))
             }
         }
     }
@@ -946,32 +920,36 @@ private fun PathCircleNode(
 }
 
 @Composable
-private fun ArcadeMiniCard(
-    emoji: String,
+private fun MinimalActionPill(
     title: String,
     subtitle: String,
     accent: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit
 ) {
-    PengoCard(
-        containerColor = accent.copy(alpha = 0.14f),
-        borderColor = accent.copy(alpha = 0.85f),
-        lipDepth = 3.dp,
-        cornerRadius = 14.dp,
-        onClick = onClick,
+    Row(
         modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(PengoSurface)
+            .border(1.dp, PengoBorder, RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(accent.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center
         ) {
-            Text(emoji, fontSize = 20.sp)
-            Spacer(Modifier.height(2.dp))
-            Text(title, color = PengoTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-            Text(subtitle, color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            icon()
+        }
+        Column {
+            Text(title, color = PengoTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(subtitle, color = PengoTextMuted, fontSize = 11.sp, maxLines = 1)
         }
     }
 }

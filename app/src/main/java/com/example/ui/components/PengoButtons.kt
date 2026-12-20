@@ -71,8 +71,8 @@ fun PengoButton(
     lipColor: Color = Color(0xFF46A302),
     contentColor: Color = PengoBg,
     enabled: Boolean = true,
-    height: Dp = 52.dp,
-    lipDepth: Dp = 4.dp,
+    height: Dp = 50.dp,
+    lipDepth: Dp = 3.dp,
     borderColor: Color? = null,
     shimmer: Boolean = false,
     tag: String = "",
@@ -111,7 +111,7 @@ fun PengoButton(
     val bg = if (enabled) containerColor else PengoSurface
     val lip = if (enabled) lipColor else PengoBorderDark
     val fg = if (enabled) contentColor else PengoTextMuted
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
 
     Box(
         modifier = modifier
@@ -181,7 +181,7 @@ fun PengoButton(
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.9.sp
+                        letterSpacing = 0.4.sp
                     )
                 )
             }
@@ -197,9 +197,9 @@ fun PengoCard(
     modifier: Modifier = Modifier,
     containerColor: Color = PengoSurface,
     borderColor: Color = PengoBorder,
-    borderWidth: Dp = 2.dp,
-    lipDepth: Dp = 3.dp,
-    cornerRadius: Dp = 18.dp,
+    borderWidth: Dp = 1.dp,
+    lipDepth: Dp = 2.dp,
+    cornerRadius: Dp = 20.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -264,7 +264,7 @@ fun GlossyProgressBar(
     modifier: Modifier = Modifier,
     fillColor: Color = PengoGreen,
     trackColor: Color = PengoBorder,
-    height: Dp = 16.dp,
+    height: Dp = 12.dp,
     label: String? = null
 ) {
     val animated by animateFloatAsState(

@@ -152,20 +152,6 @@ class PengoAudioEngine(context: Context) {
         }
     }
 
-    fun playRivalRoast() {
-        if (!soundEnabled) return
-        hapticClick(strong = false)
-        scope.launch {
-            playToneSequence(
-                listOf(
-                    ToneNote(340.0, 65, 0.30),
-                    ToneNote(280.0, 65, 0.30),
-                    ToneNote(210.0, 120, 0.34)
-                )
-            )
-        }
-    }
-
     fun playComboUp(combo: Int) {
         if (!soundEnabled) return
         val base = 440.0 + (combo.coerceAtMost(8) * 55.0)

@@ -232,194 +232,303 @@ fun AnimatedPenguinCanvas(
         val h = this.size.height
         val cx = w / 2f
 
-        // Celebration glowing halo
+        // Soft celebration aura
         if (celebrating) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(PengoGold.copy(alpha = 0.34f * sparklePulse), Color.Transparent),
-                    center = Offset(cx, h * 0.48f),
+                    colors = listOf(PengoGold.copy(alpha = 0.28f * sparklePulse), Color.Transparent),
+                    center = Offset(cx, h * 0.50f),
                     radius = w * 0.54f
                 ),
                 radius = w * 0.54f,
-                center = Offset(cx, h * 0.48f)
+                center = Offset(cx, h * 0.50f)
             )
         }
 
-        // Soft ground shadow (scales inversely with jump height!)
-        val shadowScale = (1f - ((-bob).coerceAtLeast(0f) / 28f)).coerceIn(0.65f, 1.05f)
+        // Ground shadow scales smoothly with bounce
+        val shadowScale = (1f - ((-bob).coerceAtLeast(0f) / 28f)).coerceIn(0.68f, 1.04f)
         drawOval(
-            color = Color.Black.copy(alpha = 0.28f * shadowScale),
-            topLeft = Offset(cx - w * 0.32f * shadowScale, h * 0.87f),
-            size = Size(w * 0.64f * shadowScale, h * 0.11f)
+            color = Color.Black.copy(alpha = 0.22f * shadowScale),
+            topLeft = Offset(cx - w * 0.30f * shadowScale, h * 0.875f),
+            size = Size(w * 0.60f * shadowScale, h * 0.095f)
         )
 
-        // Feet
+        // Cute chubby webbed feet
+        val footColor = Color(0xFFFFA024)
+        val footShade = Color(0xFFE07F08)
         drawOval(
-            color = PengoOrange,
-            topLeft = Offset(cx - w * 0.28f, h * 0.80f),
+            color = footShade,
+            topLeft = Offset(cx - w * 0.29f, h * 0.805f),
             size = Size(w * 0.22f, h * 0.11f)
         )
         drawOval(
-            color = PengoOrange,
-            topLeft = Offset(cx + w * 0.06f, h * 0.80f),
+            color = footColor,
+            topLeft = Offset(cx - w * 0.28f, h * 0.79f),
+            size = Size(w * 0.20f, h * 0.095f)
+        )
+        drawOval(
+            color = footShade,
+            topLeft = Offset(cx + w * 0.07f, h * 0.805f),
             size = Size(w * 0.22f, h * 0.11f)
         )
+        drawOval(
+            color = footColor,
+            topLeft = Offset(cx + w * 0.08f, h * 0.79f),
+            size = Size(w * 0.20f, h * 0.095f)
+        )
 
-        // Left Flipper
-        rotate(degrees = -flap, pivot = Offset(cx - w * 0.28f, h * 0.48f)) {
+        val bodyBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF31485C), Color(0xFF1E2E3D)),
+            startY = h * 0.12f,
+            endY = h * 0.88f
+        )
+
+        // Stubby rounded left flipper
+        rotate(degrees = -flap - 8f, pivot = Offset(cx - w * 0.27f, h * 0.52f)) {
             drawOval(
-                color = Color(0xFF1F2B38),
-                topLeft = Offset(cx - w * 0.45f, h * 0.44f),
-                size = Size(w * 0.22f, h * 0.32f)
+                color = Color(0xFF20303F),
+                topLeft = Offset(cx - w * 0.455f, h * 0.46f),
+                size = Size(w * 0.21f, h * 0.29f)
+            )
+            drawOval(
+                color = Color(0xFF3A536A).copy(alpha = 0.45f),
+                topLeft = Offset(cx - w * 0.415f, h * 0.49f),
+                size = Size(w * 0.075f, h * 0.15f)
             )
         }
-        // Right Flipper
+        // Stubby rounded right flipper (waves warmly!)
         rotate(
-            degrees = if (mood == PenguinMood.WAVE) -42f + flap else flap,
-            pivot = Offset(cx + w * 0.28f, h * 0.48f)
+            degrees = if (mood == PenguinMood.WAVE) -46f + flap else flap + 8f,
+            pivot = Offset(cx + w * 0.27f, h * 0.52f)
         ) {
             drawOval(
-                color = Color(0xFF1F2B38),
-                topLeft = Offset(cx + w * 0.23f, h * 0.44f),
-                size = Size(w * 0.22f, h * 0.32f)
+                color = Color(0xFF20303F),
+                topLeft = Offset(cx + w * 0.245f, h * 0.46f),
+                size = Size(w * 0.21f, h * 0.29f)
+            )
+            drawOval(
+                color = Color(0xFF3A536A).copy(alpha = 0.45f),
+                topLeft = Offset(cx + w * 0.34f, h * 0.49f),
+                size = Size(w * 0.075f, h * 0.15f)
             )
         }
 
-        // Body silhouette
+        // Little fluffy head tuft (two cute curved feathers!)
+        rotate(degrees = -14f, pivot = Offset(cx, h * 0.16f)) {
+            drawOval(
+                color = Color(0xFF31485C),
+                topLeft = Offset(cx - w * 0.055f, h * 0.095f),
+                size = Size(w * 0.085f, h * 0.10f)
+            )
+        }
+        rotate(degrees = 18f, pivot = Offset(cx, h * 0.16f)) {
+            drawOval(
+                color = Color(0xFF3A536A),
+                topLeft = Offset(cx - w * 0.02f, h * 0.105f),
+                size = Size(w * 0.072f, h * 0.09f)
+            )
+        }
+
+        // Plump mochi-round body silhouette
         drawOval(
-            color = Color(0xFF233242),
-            topLeft = Offset(cx - w * 0.34f, h * 0.14f),
-            size = Size(w * 0.68f, h * 0.72f)
+            brush = bodyBrush,
+            topLeft = Offset(cx - w * 0.37f, h * 0.155f),
+            size = Size(w * 0.74f, h * 0.695f)
         )
-        // Soft blue head shine
+        // Soft glossy head crown highlight
         drawOval(
-            color = Color(0xFF456280).copy(alpha = 0.60f),
-            topLeft = Offset(cx - w * 0.16f, h * 0.18f),
-            size = Size(w * 0.22f, h * 0.08f)
+            color = Color(0xFF6B8FB0).copy(alpha = 0.38f),
+            topLeft = Offset(cx - w * 0.19f, h * 0.19f),
+            size = Size(w * 0.24f, h * 0.07f)
         )
 
-        // Fluffy white belly & face patch
+        // Fluffy cream heart-shaped face & belly
+        val bellyBrush = Brush.verticalGradient(
+            colors = listOf(Color(0xFFFFFFFF), Color(0xFFEAF3F9)),
+            startY = h * 0.28f,
+            endY = h * 0.84f
+        )
         drawOval(
-            color = Color(0xFFF6FAFD),
-            topLeft = Offset(cx - w * 0.25f, h * 0.34f),
-            size = Size(w * 0.50f, h * 0.49f)
+            brush = bellyBrush,
+            topLeft = Offset(cx - w * 0.295f, h * 0.36f),
+            size = Size(w * 0.59f, h * 0.46f)
+        )
+        // Soft wide cheek circles for kawaii proportions
+        drawCircle(
+            color = Color(0xFFFFFFFF),
+            radius = w * 0.175f,
+            center = Offset(cx - w * 0.135f, h * 0.395f)
         )
         drawCircle(
-            color = Color(0xFFF6FAFD),
-            radius = w * 0.15f,
-            center = Offset(cx - w * 0.12f, h * 0.37f)
-        )
-        drawCircle(
-            color = Color(0xFFF6FAFD),
-            radius = w * 0.15f,
-            center = Offset(cx + w * 0.12f, h * 0.37f)
+            color = Color(0xFFFFFFFF),
+            radius = w * 0.175f,
+            center = Offset(cx + w * 0.135f, h * 0.395f)
         )
 
-        // Arctic Scarf
+        // Cozy Arctic Scarf
         if (hat == "scarf") {
             drawRoundRect(
                 color = accentRingColor,
-                topLeft = Offset(cx - w * 0.29f, h * 0.51f),
-                size = Size(w * 0.58f, h * 0.10f),
-                cornerRadius = CornerRadius(12f, 12f)
+                topLeft = Offset(cx - w * 0.32f, h * 0.545f),
+                size = Size(w * 0.64f, h * 0.095f),
+                cornerRadius = CornerRadius(w * 0.05f, w * 0.05f)
             )
             drawRoundRect(
-                color = accentRingColor.copy(alpha = 0.85f),
-                topLeft = Offset(cx + w * 0.08f, h * 0.56f),
-                size = Size(w * 0.12f, h * 0.18f),
-                cornerRadius = CornerRadius(8f, 8f)
+                color = Color.White.copy(alpha = 0.24f),
+                topLeft = Offset(cx - w * 0.28f, h * 0.56f),
+                size = Size(w * 0.56f, h * 0.024f),
+                cornerRadius = CornerRadius(w * 0.02f, w * 0.02f)
+            )
+            // Draped tail
+            drawRoundRect(
+                color = accentRingColor.copy(alpha = 0.9f),
+                topLeft = Offset(cx + w * 0.08f, h * 0.60f),
+                size = Size(w * 0.125f, h * 0.18f),
+                cornerRadius = CornerRadius(w * 0.04f, w * 0.04f)
+            )
+            // Cute knot puff
+            drawCircle(
+                color = accentRingColor,
+                radius = w * 0.055f,
+                center = Offset(cx + w * 0.14f, h * 0.59f)
             )
         }
 
-        // Rosy cheeks
-        drawOval(
-            color = Color(0xFFFF9EBB).copy(alpha = if (celebrating) 0.85f else 0.65f),
-            topLeft = Offset(cx - w * 0.23f, h * 0.43f),
-            size = Size(w * 0.10f, h * 0.055f)
+        // Diffused pastel rosy blush cheeks
+        val blushAlpha = if (celebrating) 0.72f else 0.52f
+        val leftBlushCenter = Offset(cx - w * 0.215f, h * 0.465f)
+        val rightBlushCenter = Offset(cx + w * 0.215f, h * 0.465f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFFF98BA).copy(alpha = blushAlpha), Color.Transparent),
+                center = leftBlushCenter,
+                radius = w * 0.085f
+            ),
+            radius = w * 0.085f,
+            center = leftBlushCenter
         )
-        drawOval(
-            color = Color(0xFFFF9EBB).copy(alpha = if (celebrating) 0.85f else 0.65f),
-            topLeft = Offset(cx + w * 0.13f, h * 0.43f),
-            size = Size(w * 0.10f, h * 0.055f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFFF98BA).copy(alpha = blushAlpha), Color.Transparent),
+                center = rightBlushCenter,
+                radius = w * 0.085f
+            ),
+            radius = w * 0.085f,
+            center = rightBlushCenter
         )
 
-        // Eyes or Sunglasses
-        val eyeY = h * 0.36f
+        // Sparkling kawaii eyes / happy blink arcs / sleek sunglasses
+        val eyeY = h * 0.39f
+        val leftEyeX = cx - w * 0.135f
+        val rightEyeX = cx + w * 0.135f
         if (hat == "sunglasses" || mood == PenguinMood.COOL) {
             drawRoundRect(
-                color = Color(0xFF10161D),
-                topLeft = Offset(cx - w * 0.25f, eyeY - h * 0.06f),
-                size = Size(w * 0.22f, h * 0.12f),
-                cornerRadius = CornerRadius(8f, 8f)
+                color = Color(0xFF101820),
+                topLeft = Offset(cx - w * 0.27f, eyeY - h * 0.065f),
+                size = Size(w * 0.235f, h * 0.125f),
+                cornerRadius = CornerRadius(w * 0.055f, w * 0.055f)
             )
             drawRoundRect(
-                color = Color(0xFF10161D),
-                topLeft = Offset(cx + w * 0.03f, eyeY - h * 0.06f),
-                size = Size(w * 0.22f, h * 0.12f),
-                cornerRadius = CornerRadius(8f, 8f)
+                color = Color(0xFF101820),
+                topLeft = Offset(cx + w * 0.035f, eyeY - h * 0.065f),
+                size = Size(w * 0.235f, h * 0.125f),
+                cornerRadius = CornerRadius(w * 0.055f, w * 0.055f)
             )
             drawLine(
-                color = Color(0xFF10161D),
-                start = Offset(cx - w * 0.05f, eyeY - h * 0.02f),
-                end = Offset(cx + w * 0.05f, eyeY - h * 0.02f),
+                color = Color(0xFF101820),
+                start = Offset(cx - w * 0.05f, eyeY - h * 0.015f),
+                end = Offset(cx + w * 0.05f, eyeY - h * 0.015f),
                 strokeWidth = w * 0.035f
             )
             drawLine(
-                color = Color.White.copy(alpha = 0.72f),
-                start = Offset(cx - w * 0.20f, eyeY + h * 0.02f),
-                end = Offset(cx - w * 0.13f, eyeY - h * 0.04f),
-                strokeWidth = w * 0.022f
-            )
-        } else if (isBlinking) {
-            drawLine(
-                color = Color(0xFF141E28),
-                start = Offset(cx - w * 0.17f, eyeY),
-                end = Offset(cx - w * 0.07f, eyeY),
-                strokeWidth = w * 0.035f
+                color = Color.White.copy(alpha = 0.68f),
+                start = Offset(cx - w * 0.21f, eyeY + h * 0.025f),
+                end = Offset(cx - w * 0.14f, eyeY - h * 0.038f),
+                strokeWidth = w * 0.024f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
             )
             drawLine(
-                color = Color(0xFF141E28),
-                start = Offset(cx + w * 0.07f, eyeY),
-                end = Offset(cx + w * 0.17f, eyeY),
-                strokeWidth = w * 0.035f
+                color = Color.White.copy(alpha = 0.55f),
+                start = Offset(cx + w * 0.095f, eyeY + h * 0.025f),
+                end = Offset(cx + w * 0.165f, eyeY - h * 0.038f),
+                strokeWidth = w * 0.024f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        } else if (isBlinking || celebrating) {
+            // Adorable happy curved arcs (⌒ ⌒)
+            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = w * 0.034f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+            drawArc(
+                color = Color(0xFF16212B),
+                startAngle = 200f,
+                sweepAngle = 140f,
+                useCenter = false,
+                topLeft = Offset(leftEyeX - w * 0.068f, eyeY - h * 0.035f),
+                size = Size(w * 0.136f, h * 0.085f),
+                style = stroke
+            )
+            drawArc(
+                color = Color(0xFF16212B),
+                startAngle = 200f,
+                sweepAngle = 140f,
+                useCenter = false,
+                topLeft = Offset(rightEyeX - w * 0.068f, eyeY - h * 0.035f),
+                size = Size(w * 0.136f, h * 0.085f),
+                style = stroke
             )
         } else {
-            drawCircle(Color(0xFF141E28), radius = w * 0.065f, center = Offset(cx - w * 0.12f, eyeY))
-            drawCircle(Color.White, radius = w * 0.025f, center = Offset(cx - w * 0.14f, eyeY - h * 0.02f))
-            drawCircle(Color(0xFF141E28), radius = w * 0.065f, center = Offset(cx + w * 0.12f, eyeY))
-            drawCircle(Color.White, radius = w * 0.025f, center = Offset(cx + w * 0.10f, eyeY - h * 0.02f))
+            val eyeR = w * 0.076f
+            // Left eye with dual sparkle highlights
+            drawCircle(Color(0xFF141E28), radius = eyeR, center = Offset(leftEyeX, eyeY))
+            drawCircle(Color.White, radius = w * 0.030f, center = Offset(leftEyeX - w * 0.024f, eyeY - h * 0.025f))
+            drawCircle(Color.White.copy(alpha = 0.85f), radius = w * 0.014f, center = Offset(leftEyeX + w * 0.028f, eyeY + h * 0.024f))
+            // Right eye with dual sparkle highlights
+            drawCircle(Color(0xFF141E28), radius = eyeR, center = Offset(rightEyeX, eyeY))
+            drawCircle(Color.White, radius = w * 0.030f, center = Offset(rightEyeX - w * 0.024f, eyeY - h * 0.025f))
+            drawCircle(Color.White.copy(alpha = 0.85f), radius = w * 0.014f, center = Offset(rightEyeX + w * 0.028f, eyeY + h * 0.024f))
         }
 
-        // Cute orange beak
-        val beak = Path().apply {
-            moveTo(cx - w * 0.09f, h * 0.42f)
-            lineTo(cx + w * 0.09f, h * 0.42f)
-            lineTo(cx, h * if (celebrating || mood == PenguinMood.EXCITED) 0.515f else 0.49f)
-            close()
-        }
-        drawPath(beak, color = PengoOrange)
-        drawLine(
-            color = Color(0xFFD97200),
-            start = Offset(cx - w * 0.07f, h * 0.43f),
-            end = Offset(cx + w * 0.07f, h * 0.43f),
-            strokeWidth = w * 0.015f
+        // Cute rounded pill beak with top sheen
+        val beakW = w * 0.165f
+        val beakH = h * if (celebrating || mood == PenguinMood.EXCITED) 0.095f else 0.078f
+        drawRoundRect(
+            color = Color(0xFFE07F08),
+            topLeft = Offset(cx - beakW / 2f, h * 0.448f),
+            size = Size(beakW, beakH),
+            cornerRadius = CornerRadius(beakH * 0.6f, beakH * 0.6f)
+        )
+        drawRoundRect(
+            color = Color(0xFFFFA826),
+            topLeft = Offset(cx - beakW / 2f, h * 0.436f),
+            size = Size(beakW, beakH * 0.90f),
+            cornerRadius = CornerRadius(beakH * 0.6f, beakH * 0.6f)
+        )
+        drawOval(
+            color = Color(0xFFFFD88A).copy(alpha = 0.72f),
+            topLeft = Offset(cx - w * 0.045f, h * 0.448f),
+            size = Size(w * 0.065f, h * 0.022f)
         )
 
-        // Optional Hats
+        // Optional cozy hats
         when (hat) {
             "crown" -> {
                 val crown = Path().apply {
-                    moveTo(cx - w * 0.18f, h * 0.19f)
-                    lineTo(cx - w * 0.21f, h * 0.05f)
-                    lineTo(cx - w * 0.08f, h * 0.12f)
-                    lineTo(cx, h * 0.02f)
-                    lineTo(cx + w * 0.08f, h * 0.12f)
-                    lineTo(cx + w * 0.21f, h * 0.05f)
-                    lineTo(cx + w * 0.18f, h * 0.19f)
+                    moveTo(cx - w * 0.18f, h * 0.195f)
+                    lineTo(cx - w * 0.21f, h * 0.06f)
+                    lineTo(cx - w * 0.085f, h * 0.125f)
+                    lineTo(cx, h * 0.025f)
+                    lineTo(cx + w * 0.085f, h * 0.125f)
+                    lineTo(cx + w * 0.21f, h * 0.06f)
+                    lineTo(cx + w * 0.18f, h * 0.195f)
                     close()
                 }
                 drawPath(crown, color = PengoGold)
-                drawCircle(PengoRed, radius = w * 0.025f, center = Offset(cx, h * 0.14f))
+                drawCircle(Color(0xFFFFE580), radius = w * 0.025f, center = Offset(cx - w * 0.21f, h * 0.055f))
+                drawCircle(Color(0xFFFFE580), radius = w * 0.028f, center = Offset(cx, h * 0.022f))
+                drawCircle(Color(0xFFFFE580), radius = w * 0.025f, center = Offset(cx + w * 0.21f, h * 0.055f))
+                drawCircle(PengoRed, radius = w * 0.024f, center = Offset(cx, h * 0.148f))
             }
             "beanie" -> {
                 drawArc(
@@ -427,30 +536,30 @@ fun AnimatedPenguinCanvas(
                     startAngle = 180f,
                     sweepAngle = 180f,
                     useCenter = true,
-                    topLeft = Offset(cx - w * 0.27f, h * 0.05f),
-                    size = Size(w * 0.54f, h * 0.28f)
+                    topLeft = Offset(cx - w * 0.29f, h * 0.055f),
+                    size = Size(w * 0.58f, h * 0.29f)
                 )
                 drawRoundRect(
-                    color = Color.White,
-                    topLeft = Offset(cx - w * 0.29f, h * 0.15f),
-                    size = Size(w * 0.58f, h * 0.07f),
-                    cornerRadius = CornerRadius(10f, 10f)
+                    color = Color(0xFFFDFEFE),
+                    topLeft = Offset(cx - w * 0.31f, h * 0.16f),
+                    size = Size(w * 0.62f, h * 0.078f),
+                    cornerRadius = CornerRadius(w * 0.045f, w * 0.045f)
                 )
-                drawCircle(Color.White, radius = w * 0.055f, center = Offset(cx, h * 0.04f))
+                drawCircle(Color(0xFFFDFEFE), radius = w * 0.062f, center = Offset(cx, h * 0.048f))
             }
         }
 
-        // Joyful twinkling sparkles when celebrating
+        // Gentle twinkling 4-point sparkles when celebrating
         if (celebrating) {
             drawCircle(
                 color = PengoGold.copy(alpha = sparklePulse),
-                radius = w * 0.04f * sparklePulse,
-                center = Offset(cx - w * 0.36f, h * 0.18f)
+                radius = w * 0.036f * sparklePulse,
+                center = Offset(cx - w * 0.38f, h * 0.20f)
             )
             drawCircle(
-                color = PengoBlue.copy(alpha = 1.1f - sparklePulse),
-                radius = w * 0.035f,
-                center = Offset(cx + w * 0.38f, h * 0.22f)
+                color = PengoBlue.copy(alpha = 1.05f - sparklePulse),
+                radius = w * 0.030f,
+                center = Offset(cx + w * 0.39f, h * 0.24f)
             )
         }
     }

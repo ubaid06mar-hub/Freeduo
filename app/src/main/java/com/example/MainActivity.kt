@@ -80,7 +80,6 @@ import com.example.ui.screens.QuestsScreen
 import com.example.ui.screens.SectionsScreen
 import com.example.ui.screens.ShopScreen
 import com.example.ui.screens.SpeedBlitzScreen
-import com.example.ui.screens.TechRivalScreen
 import com.example.ui.screens.UnitGuidebookScreen
 import com.example.ui.theme.PengoBg
 import com.example.ui.theme.PengoBlue
@@ -97,7 +96,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#131F24"))
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#0F181D"))
         )
         setContent {
             PengoTheme {
@@ -323,7 +322,6 @@ fun PengoRootApp(
                             onOpenNode = { sIdx, uIdx, node -> vm.startNodeLesson(activeCourse.id, sIdx, uIdx, node) },
                             onOpenShop = vm::openShop,
                             onOpenChessBots = vm::openChessBots,
-                            onOpenTechRival = vm::openTechRival,
                             onOpenSpeedBlitz = { vm.openSpeedBlitz(activeCourse.id) }
                         )
                         AppTab.QUESTS -> QuestsScreen(
@@ -424,12 +422,6 @@ fun PengoRootApp(
                     onWinXp = vm::awardBonusXp,
                     onClose = vm::closeOverlay
                 )
-                is OverlayScreen.TechRival -> TechRivalScreen(
-                    initialTopic = activeOverlay.initialTopic,
-                    audio = vm.audio,
-                    onWinXp = vm::awardBonusXp,
-                    onClose = vm::closeOverlay
-                )
                 is OverlayScreen.SpeedBlitz -> SpeedBlitzScreen(
                     courseId = activeOverlay.courseId,
                     audio = vm.audio,
@@ -455,9 +447,9 @@ fun PengoRootApp(
         ) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(PengoSurface)
-                    .border(2.dp, PengoBlue, RoundedCornerShape(14.dp))
+                    .border(1.dp, PengoBlue.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
                     .padding(horizontal = 18.dp, vertical = 10.dp)
             ) {
                 Text(

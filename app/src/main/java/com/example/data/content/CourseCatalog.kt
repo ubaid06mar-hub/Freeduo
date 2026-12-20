@@ -85,7 +85,7 @@ object CourseCatalog {
                 label = "${c.name}  •  ${totalStageCount(c)} stages",
                 flagCode = c.flagCode,
                 mappedCourseId = c.id,
-                badge = if (c.id in setOf("python", "ai_basics", "web_dev", "cybersecurity", "linux_cli")) "RIVAL BOT" else if (c.id == "chess") "BOTS!" else "FREE"
+                badge = if (c.id == "chess") "CHESS BOTS" else "FREE"
             )
         }
 

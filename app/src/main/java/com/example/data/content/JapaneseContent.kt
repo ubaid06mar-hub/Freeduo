@@ -186,13 +186,37 @@ object JapaneseContent {
             id = "jp_u1_learn_sushi",
             type = ExerciseType.LEARN_CARD,
             tag = "LEARN FIRST • JAPANESE",
-            prompt = "Meet two more food words",
-            targetText = "すし / ください",
-            romaji = "sushi / kudasai",
-            speakText = "すし、ください",
+            prompt = "Meet a food word: Sushi",
+            targetText = "すし",
+            romaji = "sushi",
+            speakText = "すし",
             speakLocale = jp,
-            correctAnswer = "Sushi / please",
-            hint = "Add ください (kudasai) after any item to politely say 'please'!"
+            correctAnswer = "Sushi",
+            hint = "すし (sushi) means sushi! Add ください (kudasai) to say 'please'."
+        ),
+        Exercise(
+            id = "jp_u1_learn_gohan",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • JAPANESE",
+            prompt = "Meet a food word: Rice",
+            targetText = "ごはん",
+            romaji = "gohan",
+            speakText = "ごはん",
+            speakLocale = jp,
+            correctAnswer = "Rice / meal",
+            hint = "ごはん (gohan) means cooked rice or a meal."
+        ),
+        Exercise(
+            id = "jp_u1_learn_kudasai",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • JAPANESE",
+            prompt = "How to say 'please'",
+            targetText = "ください",
+            romaji = "kudasai",
+            speakText = "ください",
+            speakLocale = jp,
+            correctAnswer = "Please",
+            hint = "Add ください (kudasai) after any item to politely ask for it."
         ),
         Exercise(
             id = "jp_u1_e1",
@@ -287,13 +311,49 @@ object JapaneseContent {
             id = "jp_u2_learn2",
             type = ExerciseType.LEARN_CARD,
             tag = "LEARN FIRST • POLITE",
-            prompt = "Say thank you & good morning",
-            targetText = "ありがとう / おはよう",
-            romaji = "arigatou / ohayou gozaimasu",
+            prompt = "Say thank you in Japanese",
+            targetText = "ありがとう",
+            romaji = "arigatou",
             speakText = "ありがとう",
             speakLocale = jp,
-            correctAnswer = "Thank you / Good morning",
-            hint = "ありがとう (arigatou) = Thank you. おはようございます (ohayou gozaimasu) = Good morning!"
+            correctAnswer = "Thank you",
+            hint = "ありがとう (arigatou) = Thank you."
+        ),
+        Exercise(
+            id = "jp_u2_learn_ohayou",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • POLITE",
+            prompt = "Say good morning politely",
+            targetText = "おはよう ございます",
+            romaji = "ohayou gozaimasu",
+            speakText = "おはようございます",
+            speakLocale = jp,
+            correctAnswer = "Good morning",
+            hint = "おはようございます (ohayou gozaimasu) = Good morning!"
+        ),
+        Exercise(
+            id = "jp_u2_learn_sumimasen",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • POLITE",
+            prompt = "Say excuse me / I'm sorry",
+            targetText = "すみません",
+            romaji = "sumimasen",
+            speakText = "すみません",
+            speakLocale = jp,
+            correctAnswer = "Excuse me",
+            hint = "すみません (sumimasen) politely gets someone's attention."
+        ),
+        Exercise(
+            id = "jp_u2_learn_hai_iie",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • BASICS",
+            prompt = "Yes and No in Japanese",
+            targetText = "はい / いいえ",
+            romaji = "hai (yes) • iie (no)",
+            speakText = "はい、いいえ",
+            speakLocale = jp,
+            correctAnswer = "Yes / No",
+            hint = "はい (hai) = yes. いいえ (iie) = no."
         ),
         Exercise(
             id = "jp_u2_e1",
@@ -357,7 +417,43 @@ object JapaneseContent {
             speakText = "えき",
             speakLocale = jp,
             correctAnswer = "Train station",
-            hint = "えき (eki) means train station. Add は どこ です か？ (wa doko desu ka?) to ask 'Where is...?'"
+            hint = "えき (eki) means train station."
+        ),
+        Exercise(
+            id = "jp_u3_learn_doko",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • TRAVEL",
+            prompt = "How to ask 'Where?'",
+            targetText = "どこ",
+            romaji = "doko",
+            speakText = "どこ",
+            speakLocale = jp,
+            correctAnswer = "Where",
+            hint = "Add は どこ です か？ (wa doko desu ka?) after any place to ask where it is."
+        ),
+        Exercise(
+            id = "jp_u3_learn_kuukou",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • TRAVEL",
+            prompt = "Meet travel words: Airport & Subway",
+            targetText = "くうこう / ちかてつ",
+            romaji = "kuukou / chikatetsu",
+            speakText = "くうこう、ちかてつ",
+            speakLocale = jp,
+            correctAnswer = "Airport / Subway",
+            hint = "くうこう (kuukou) = airport. ちかてつ (chikatetsu) = subway."
+        ),
+        Exercise(
+            id = "jp_u3_learn_hotel",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • TRAVEL",
+            prompt = "Meet a Katakana word: Hotel",
+            targetText = "ホテル",
+            romaji = "hoteru",
+            speakText = "ホテル",
+            speakLocale = jp,
+            correctAnswer = "Hotel",
+            hint = "ホテル (hoteru) is written in Katakana and sounds like 'hotel'."
         ),
         Exercise(
             id = "jp_u3_e1",
@@ -405,12 +501,12 @@ object JapaneseContent {
             type = ExerciseType.LEARN_CARD,
             tag = "LEARN FIRST • NUMBERS",
             prompt = "Count with Pengo!",
-            targetText = "一・二・三・十",
-            romaji = "ichi (1) • ni (2) • san (3) • juu (10)",
-            speakText = "いち、に、さん、じゅう",
+            targetText = "一・二・三・五・十",
+            romaji = "ichi (1) • ni (2) • san (3) • go (5) • juu (10)",
+            speakText = "いち、に、さん、ご、じゅう",
             speakLocale = jp,
-            correctAnswer = "1, 2, 3, 10",
-            hint = "Look at the lines! 一 = 1 line, 二 = 2 lines, 三 = 3 lines. Easy!"
+            correctAnswer = "1, 2, 3, 5, 10",
+            hint = "一 = 1, 二 = 2, 三 = 3, 五 = 5 (go), 十 = 10 (juu)."
         ),
         Exercise(
             id = "jp_u4_e1",
@@ -461,14 +557,24 @@ object JapaneseContent {
     private val goldTop = Color(0xFFFFC800)
     private val goldLip = Color(0xFFDAA500)
 
-    private fun buildSectionNodes(prefix: String, exA: List<Exercise>, exB: List<Exercise>, titleA: String, titleB: String): List<PathNodeData> = listOf(
-        PathNodeData(0, titleA, PathNodeType.STAR, exA, xpReward = 15),
-        PathNodeData(1, "Quick Practice", PathNodeType.AUDIO, exB, xpReward = 15),
-        PathNodeData(2, "Story Read", PathNodeType.BOOK, exA.shuffled(), xpReward = 20),
-        PathNodeData(3, "Penguin Bonus", PathNodeType.PENGUIN_CHECKPOINT, exB.shuffled(), xpReward = 20),
-        PathNodeData(4, "Treasure Chest", PathNodeType.CHEST, emptyList(), rewardGems = 45, xpReward = 10),
-        PathNodeData(5, titleB, PathNodeType.TROPHY, (exA.take(2) + exB.take(2)), xpReward = 30)
-    )
+    private fun ensureLearnFirst(list: List<Exercise>): List<Exercise> {
+        val (learns, quizzes) = list.partition { it.type == ExerciseType.LEARN_CARD }
+        return learns + quizzes
+    }
+
+    private fun buildSectionNodes(prefix: String, exA: List<Exercise>, exB: List<Exercise>, titleA: String, titleB: String): List<PathNodeData> {
+        val orderedA = ensureLearnFirst(exA)
+        val orderedB = ensureLearnFirst(exB)
+        val trophyMix = ensureLearnFirst(orderedA + orderedB.take(2)).distinctBy { it.id }
+        return listOf(
+            PathNodeData(0, titleA, PathNodeType.STAR, orderedA, xpReward = 15),
+            PathNodeData(1, "Quick Practice", PathNodeType.AUDIO, orderedB, xpReward = 15),
+            PathNodeData(2, "Story Read", PathNodeType.BOOK, orderedA, xpReward = 20),
+            PathNodeData(3, "Penguin Bonus", PathNodeType.PENGUIN_CHECKPOINT, orderedB, xpReward = 20),
+            PathNodeData(4, "Treasure Chest", PathNodeType.CHEST, emptyList(), rewardGems = 45, xpReward = 10),
+            PathNodeData(5, titleB, PathNodeType.TROPHY, trophyMix, xpReward = 30)
+        )
+    }
 
     val course: CourseData = CourseData(
         id = "japanese",

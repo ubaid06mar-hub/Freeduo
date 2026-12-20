@@ -284,12 +284,6 @@ class PengoViewModel(
         _overlay.value = OverlayScreen.ChessBotArena
     }
 
-    fun openTechRival(topicId: String = "ai_basics") {
-        audio.playPop()
-        _courseSwitcherOpen.value = false
-        _overlay.value = OverlayScreen.TechRival(topicId)
-    }
-
     fun openSpeedBlitz(courseId: String) {
         audio.playPop()
         _courseSwitcherOpen.value = false
@@ -376,6 +370,18 @@ class PengoViewModel(
         val picked = pool.shuffled().take(5)
         val exercises = mutableListOf<Exercise>()
         picked.forEachIndexed { idx, item ->
+            exercises += Exercise(
+                id = "char_learn_${scriptType}_$idx",
+                type = ExerciseType.LEARN_CARD,
+                tag = "LEARN ${scriptType.uppercase(Locale.US)}",
+                prompt = item.meaning.ifEmpty { "Character sound: ${item.romaji}" },
+                targetText = item.symbol,
+                romaji = item.romaji,
+                speakText = item.symbol,
+                speakLocale = Locale.JAPANESE,
+                correctAnswer = item.romaji,
+                hint = item.strokeTip.ifEmpty { "Listen closely, then try the quick check." }
+            )
             val distractors = pool.filter { it.symbol != item.symbol }.shuffled().take(3)
             val options = (distractors + item).shuffled().map { it.romaji }
             exercises += Exercise(

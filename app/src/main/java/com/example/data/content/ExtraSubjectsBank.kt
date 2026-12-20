@@ -283,7 +283,7 @@ object ExtraSubjectsBank {
     val aiBasicsCourse: CourseData = CourseGenerator.buildQuizSubjectCourse(
         id = "ai_basics",
         name = "AI & LLMs",
-        subtitle = "Tokens, Prompts & Rival CHAD.GPT",
+        subtitle = "Tokens, Prompts & Safety",
         flagCode = "AI",
         accentColor = Color(0xFFFF4B4B),
         topics = listOf(

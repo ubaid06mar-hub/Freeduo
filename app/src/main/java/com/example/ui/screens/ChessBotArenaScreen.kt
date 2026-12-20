@@ -229,9 +229,10 @@ fun ChessBotArenaScreen(
                     val active = bot.id == selectedBot.id
                     val scale by animateFloatAsState(if (active) 1.04f else 0.96f, spring(), label = "bot_s")
                     PengoCard(
-                        containerColor = if (active) bot.badgeColor.copy(alpha = 0.2f) else PengoSurface,
-                        borderColor = if (active) bot.badgeColor else PengoBorder,
-                        lipDepth = if (active) 3.dp else 2.dp,
+                        containerColor = if (active) bot.badgeColor.copy(alpha = 0.14f) else PengoSurface,
+                        borderColor = if (active) bot.badgeColor.copy(alpha = 0.8f) else PengoBorder,
+                        borderWidth = 1.dp,
+                        lipDepth = 2.dp,
                         onClick = {
                             audio.playPop()
                             resetGame(bot = bot, asWhite = playerIsWhite)
@@ -351,7 +352,7 @@ fun ChessBotArenaScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 6.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .border(3.dp, PengoEmerald, RoundedCornerShape(16.dp))
+                    .border(1.5.dp, PengoBorder, RoundedCornerShape(16.dp))
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     val rows = if (playerIsWhite) (0..7) else (7 downTo 0)
@@ -369,7 +370,7 @@ fun ChessBotArenaScreen(
                                 val isCheckedKing = piece != null && piece.type.name == "KING" &&
                                     ((piece.isWhite && inCheckWhite) || (!piece.isWhite && inCheckBlack))
 
-                                val baseColor = if (isLight) Color(0xFFEDF2F4) else Color(0xFF4A7C64)
+                                val baseColor = if (isLight) Color(0xFFD2DDD8) else Color(0xFF4A6F62)
                                 val bgColor by animateColorAsState(
                                     targetValue = when {
                                         isCheckedKing -> PengoRed.copy(alpha = checkAlpha)
@@ -440,7 +441,14 @@ fun ChessBotArenaScreen(
                                         Text(
                                             text = piece.glyph,
                                             fontSize = 28.sp,
-                                            color = if (piece.isWhite) Color(0xFFFFFFFF) else Color(0xFF141E24),
+                                            color = if (piece.isWhite) Color(0xFFFFFFFF) else Color(0xFF101920),
+                                            style = MaterialTheme.typography.headlineMedium.copy(
+                                                shadow = if (piece.isWhite) androidx.compose.ui.graphics.Shadow(
+                                                    color = Color(0xAA0E181D),
+                                                    offset = androidx.compose.ui.geometry.Offset(0f, 1.5f),
+                                                    blurRadius = 3f
+                                                ) else null
+                                            ),
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -465,7 +473,7 @@ fun ChessBotArenaScreen(
                                     if (c == cols.first) {
                                         Text(
                                             "${8 - r}",
-                                            color = if (isLight) Color(0xFF4A7C64) else Color(0xFFEDF2F4),
+                                            color = if (isLight) Color(0xFF4A6F62) else Color(0xFFD2DDD8),
                                             fontSize = 8.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             modifier = Modifier.align(Alignment.TopStart).padding(2.dp)
@@ -474,7 +482,7 @@ fun ChessBotArenaScreen(
                                     if (r == rows.last) {
                                         Text(
                                             "${"abcdefgh"[c]}",
-                                            color = if (isLight) Color(0xFF4A7C64) else Color(0xFFEDF2F4),
+                                            color = if (isLight) Color(0xFF4A6F62) else Color(0xFFD2DDD8),
                                             fontSize = 8.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp)

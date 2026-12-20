@@ -188,69 +188,65 @@ object CourseGenerator {
         val wordBankPool = (phraseWords + distractorMeanings.take(3).map { it.substringBefore(" ") })
             .distinct().sortedBy { it.hashCode() + seed }
 
-        val list = mutableListOf<Exercise>(
-            // Teach FIRST before testing!
-            Exercise(
-                id = "${idPrefix}_learn1",
+        val list = mutableListOf<Exercise>()
+
+        // 1. Teach EVERY word that will appear in quizzes or match pairs FIRST!
+        val wordsToTeach = (listOf(main, second) + pairItems)
+            .distinctBy { it.target }
+            .take(5)
+
+        wordsToTeach.forEachIndexed { idx, item ->
+            list += Exercise(
+                id = "${idPrefix}_learn_$idx",
                 type = ExerciseType.LEARN_CARD,
                 tag = "LEARN FIRST • $courseName",
-                prompt = "Meet this new word before your quiz!",
-                targetText = main.target,
-                romaji = main.reading,
-                speakText = main.target,
+                prompt = if (idx == 0) "New word to learn" else "Keep going — learn this word",
+                targetText = item.target,
+                romaji = item.reading,
+                speakText = item.target,
                 speakLocale = locale,
-                correctAnswer = main.meaning,
-                hint = main.tip.ifEmpty { "Listen closely and repeat \"${main.reading}\" out loud — it means \"${main.meaning}\"." }
-            ),
-            Exercise(
-                id = "${idPrefix}_mc1",
-                type = ExerciseType.MULTIPLE_CHOICE,
-                tag = "QUICK CHECK",
-                prompt = "Now you know it! What does \"${main.target}\" mean?",
-                targetText = main.target,
-                romaji = main.reading,
-                speakText = main.target,
-                speakLocale = locale,
-                options = mcOptions,
-                correctAnswer = main.meaning,
-                hint = "${main.target} (${main.reading}) means \"${main.meaning}\"."
-            ),
-            Exercise(
-                id = "${idPrefix}_learn2",
-                type = ExerciseType.LEARN_CARD,
-                tag = "LEARN FIRST • $courseName",
-                prompt = "One more word to remember!",
-                targetText = second.target,
-                romaji = second.reading,
-                speakText = second.target,
-                speakLocale = locale,
-                correctAnswer = second.meaning,
-                hint = second.tip.ifEmpty { "Say \"${second.reading}\" to mean \"${second.meaning}\" in $courseName!" }
-            ),
-            Exercise(
-                id = "${idPrefix}_mc2",
-                type = ExerciseType.MULTIPLE_CHOICE,
-                tag = "TRANSLATE",
-                prompt = "Pick \"$courseName\" for \"${second.meaning}\"",
-                targetText = second.meaning,
-                speakText = second.target,
-                speakLocale = locale,
-                options = revOptions,
-                correctAnswer = second.target,
-                hint = "Remember: ${second.meaning} = ${second.target} (${second.reading})"
-            ),
-            Exercise(
-                id = "${idPrefix}_listen",
-                type = ExerciseType.LISTENING,
-                tag = "LISTEN & SELECT",
-                prompt = "Tap what you hear",
-                targetText = main.target,
-                romaji = main.reading,
-                speakText = main.target,
-                speakLocale = locale,
-                options = mcOptions,
-                correctAnswer = main.meaning
+                correctAnswer = item.meaning,
+                hint = item.tip.ifEmpty { "\"${item.target}\" (${item.reading}) means \"${item.meaning}\"." }
             )
+        }
+
+        // 2. Now quiz ONLY words that were just taught
+        list += Exercise(
+            id = "${idPrefix}_mc1",
+            type = ExerciseType.MULTIPLE_CHOICE,
+            tag = "QUICK CHECK",
+            prompt = "What does \"${main.target}\" mean?",
+            targetText = main.target,
+            romaji = main.reading,
+            speakText = main.target,
+            speakLocale = locale,
+            options = mcOptions,
+            correctAnswer = main.meaning,
+            hint = "${main.target} (${main.reading}) means \"${main.meaning}\"."
+        )
+        list += Exercise(
+            id = "${idPrefix}_mc2",
+            type = ExerciseType.MULTIPLE_CHOICE,
+            tag = "TRANSLATE",
+            prompt = "Pick \"$courseName\" for \"${second.meaning}\"",
+            targetText = second.meaning,
+            speakText = second.target,
+            speakLocale = locale,
+            options = revOptions,
+            correctAnswer = second.target,
+            hint = "${second.meaning} = ${second.target} (${second.reading})"
+        )
+        list += Exercise(
+            id = "${idPrefix}_listen",
+            type = ExerciseType.LISTENING,
+            tag = "LISTEN & SELECT",
+            prompt = "Tap what you hear",
+            targetText = main.target,
+            romaji = main.reading,
+            speakText = main.target,
+            speakLocale = locale,
+            options = mcOptions,
+            correctAnswer = main.meaning
         )
 
         if (phraseWords.size >= 2) {
@@ -268,14 +264,14 @@ object CourseGenerator {
             )
         }
 
-        if (pairItems.size >= 4) {
+        if (wordsToTeach.size >= 4) {
             list += Exercise(
                 id = "${idPrefix}_match",
                 type = ExerciseType.MATCH_PAIRS,
                 tag = "MATCH PAIRS",
-                prompt = "Tap the matching pairs",
+                prompt = "Match the words you just learned",
                 speakLocale = locale,
-                pairs = pairItems.map { MatchPair(it.target, it.meaning, it.target) }
+                pairs = wordsToTeach.map { MatchPair(it.target, it.meaning, it.target) }
             )
         }
         return list
@@ -308,30 +304,41 @@ object CourseGenerator {
                     emptyList()
                 } else {
                     val rotated = List(minOf(4, qList.size)) { i -> qList[(nIdx + i) % qList.size] }
-                    val mc = rotated.mapIndexed { qIdx, (q, ans, dist) ->
-                        Exercise(
+                    val teachAndQuiz = mutableListOf<Exercise>()
+                    rotated.forEachIndexed { qIdx, (q, ans, dist) ->
+                        teachAndQuiz += Exercise(
+                            id = "${id}_s${sIdx}_n${nIdx}_learn${qIdx}",
+                            type = ExerciseType.LEARN_CARD,
+                            tag = "LEARN FIRST • ${topicTitle.uppercase(Locale.US)}",
+                            prompt = q,
+                            targetText = ans,
+                            romaji = topicTitle,
+                            correctAnswer = ans,
+                            hint = "Read and remember this concept before the quick check."
+                        )
+                        teachAndQuiz += Exercise(
                             id = "${id}_s${sIdx}_n${nIdx}_q${qIdx}",
                             type = ExerciseType.MULTIPLE_CHOICE,
                             tag = topicTitle.uppercase(Locale.US),
                             prompt = q,
-                            targetText = ans.takeIf { false } ?: topicTitle,
+                            targetText = topicTitle,
                             options = (dist.take(3) + ans).distinct().sortedBy { it.hashCode() + sIdx + nIdx + qIdx },
-                            correctAnswer = ans
+                            correctAnswer = ans,
+                            hint = "Key takeaway: $ans"
                         )
                     }
-                    val pairs = qList.take(4).map { (_, ans, _) -> ans }
-                    if (qList.size >= 4 && nIdx % 2 == 1) {
-                        mc + Exercise(
+                    if (rotated.size >= 4 && nIdx % 2 == 1) {
+                        teachAndQuiz + Exercise(
                             id = "${id}_s${sIdx}_n${nIdx}_match",
                             type = ExerciseType.MATCH_PAIRS,
                             tag = "QUICK MATCH",
-                            prompt = "Match each concept with its answer",
-                            pairs = qList.take(4).map { (q, ans, _) ->
-                                MatchPair(q.take(26).trimEnd('?', ' ') + if (q.length > 26) "…" else "", ans)
+                            prompt = "Match each concept you just learned",
+                            pairs = rotated.map { (q, ans, _) ->
+                                MatchPair(q.take(28).trimEnd('?', ' ') + if (q.length > 28) "…" else "", ans)
                             }
                         )
                     } else {
-                        mc
+                        teachAndQuiz
                     }
                 }
                 PathNodeData(
@@ -413,8 +420,21 @@ object CourseGenerator {
                     4 -> PathNodeType.CHEST
                     else -> PathNodeType.TROPHY
                 }
-                val slice = if (exercisePool.isNotEmpty()) {
-                    List(minOf(4, exercisePool.size)) { k -> exercisePool[(sIdx * 2 + nIdx + k) % exercisePool.size].copy(id = "${base.id}_ex_${sIdx}_${nIdx}_$k") }
+                // Keep complete teach-first node blocks so LEARN_CARDs always precede questions!
+                val lessonBlocks = base.sections.flatMap { s ->
+                    s.units.flatMap { u ->
+                        u.nodes.map { it.exercises }.filter { it.isNotEmpty() }
+                    }
+                }
+                val slice = if (lessonBlocks.isNotEmpty()) {
+                    lessonBlocks[(sIdx + nIdx) % lessonBlocks.size].mapIndexed { k, ex ->
+                        ex.copy(id = "${base.id}_ex_${sIdx}_${nIdx}_$k")
+                    }
+                } else if (exercisePool.isNotEmpty()) {
+                    val (learns, quizzes) = exercisePool.partition { it.type == ExerciseType.LEARN_CARD }
+                    (learns + quizzes).mapIndexed { k, ex ->
+                        ex.copy(id = "${base.id}_ex_${sIdx}_${nIdx}_$k")
+                    }
                 } else emptyList()
                 PathNodeData(
                     index = nIdx,

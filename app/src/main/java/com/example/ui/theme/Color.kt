@@ -2,43 +2,43 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Core Duolingo-inspired Dark Mode Slate Palette
-val PengoBg = Color(0xFF131F24)
-val PengoSurface = Color(0xFF1D2C34)
-val PengoSurfaceAlt = Color(0xFF202F36)
-val PengoSurfaceElevated = Color(0xFF24343D)
-val PengoBorder = Color(0xFF37464F)
-val PengoBorderDark = Color(0xFF28363E)
+// Refined Arctic Minimalism dark slate palette
+val PengoBg = Color(0xFF0F181D)
+val PengoSurface = Color(0xFF162229)
+val PengoSurfaceAlt = Color(0xFF1B2931)
+val PengoSurfaceElevated = Color(0xFF21313B)
+val PengoBorder = Color(0xFF2A3B45)
+val PengoBorderDark = Color(0xFF1F2D36)
 
-// Exact background matches for generated Penguin illustrations
-val PengoWaveBg = Color(0xFF213744)
-val PengoStudyBg = Color(0xFF17282F)
-val PengoCoolBg = Color(0xFF273A48)
-val PengoQuestPurple = Color(0xFFA264E3)
-val PengoQuestPurpleDark = Color(0xFF7B3EC2)
+// Soft background matches for generated Penguin illustrations
+val PengoWaveBg = Color(0xFF1C2F3B)
+val PengoStudyBg = Color(0xFF15252C)
+val PengoCoolBg = Color(0xFF223442)
+val PengoQuestPurple = Color(0xFF9F70E0)
+val PengoQuestPurpleDark = Color(0xFF7B4EC0)
 
-// Signature Gamification Accents
+// Clean, joyful Arctic accents
 val PengoGreen = Color(0xFF58CC02)
-val PengoGreenLip = Color(0xFF46A302)
-val PengoGreenBgTint = Color(0xFF1B331E)
+val PengoGreenLip = Color(0xFF43A002)
+val PengoGreenBgTint = Color(0xFF172D1B)
 
-val PengoBlue = Color(0xFF1CB0F6)
-val PengoBlueLip = Color(0xFF1899D6)
-val PengoBlueBgTint = Color(0xFF163242)
+val PengoBlue = Color(0xFF25B4F7)
+val PengoBlueLip = Color(0xFF1591CC)
+val PengoBlueBgTint = Color(0xFF142D3C)
 
-val PengoGold = Color(0xFFFFC800)
-val PengoGoldLip = Color(0xFFDAA500)
-val PengoOrange = Color(0xFFFF9600)
+val PengoGold = Color(0xFFFFC928)
+val PengoGoldLip = Color(0xFFD69F00)
+val PengoOrange = Color(0xFFFF9A1F)
 
-val PengoPink = Color(0xFFFF86D0)
-val PengoRed = Color(0xFFFF4B4B)
-val PengoRedLip = Color(0xFFCC3333)
-val PengoRedBgTint = Color(0xFF381E21)
+val PengoPink = Color(0xFFFF88CE)
+val PengoRed = Color(0xFFFF5A5A)
+val PengoRedLip = Color(0xFFC93B3B)
+val PengoRedBgTint = Color(0xFF331D20)
 
-val PengoEmerald = Color(0xFF00CD9C)
-val PengoEmeraldLip = Color(0xFF009B76)
+val PengoEmerald = Color(0xFF0FD1A4)
+val PengoEmeraldLip = Color(0xFF099F7D)
 
-val PengoTextPrimary = Color(0xFFF5F8FA)
-val PengoTextSecondary = Color(0xFF9FB0BA)
-val PengoTextMuted = Color(0xFF6B7F8A)
+val PengoTextPrimary = Color(0xFFF3F7FA)
+val PengoTextSecondary = Color(0xFF91A7B4)
+val PengoTextMuted = Color(0xFF607582)
 val PengoSnow = Color(0xFFDCEEF8)

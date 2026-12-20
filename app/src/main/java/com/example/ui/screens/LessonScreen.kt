@@ -139,6 +139,7 @@ fun LessonScreen(
     var musicPlayed by remember { mutableStateOf(false) }
     var comboStreak by remember { mutableIntStateOf(0) }
     var miniConfetti by remember { mutableIntStateOf(0) }
+    var showHint by remember { mutableStateOf(false) }
 
     val currentExercise = queue.getOrNull(currentIndex)
     val shakeOffset = remember { Animatable(0f) }
@@ -162,6 +163,7 @@ fun LessonScreen(
         pairFeedbackWrong = false
         selectedChessCell = null
         musicPlayed = false
+        showHint = false
 
         val ex = currentExercise ?: return@LaunchedEffect
         if ((ex.type == ExerciseType.LISTENING || ex.type == ExerciseType.LEARN_CARD) && ex.speakText.isNotEmpty()) {
@@ -277,6 +279,24 @@ fun LessonScreen(
                         style = MaterialTheme.typography.headlineMedium,
                         color = PengoTextPrimary
                     )
+                    if (ex.type != ExerciseType.LEARN_CARD && ex.hint.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(PengoSurface)
+                                .border(1.dp, PengoBorder, RoundedCornerShape(10.dp))
+                                .clickable { showHint = !showHint }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = if (showHint) ex.hint else "Need a tip?",
+                                color = if (showHint) PengoBlue else PengoTextSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(18.dp))
 
                     when (ex.type) {
@@ -432,7 +452,7 @@ fun LessonScreen(
             ) {
                 val isLearn = currentExercise.type == ExerciseType.LEARN_CARD
                 PengoButton(
-                    text = if (isLearn) "GOT IT — QUIZ ME!" else "CHECK",
+                    text = if (isLearn) "GOT IT" else "CHECK",
                     onClick = {
                         if (isLearn) {
                             audio.playCorrect()
@@ -497,8 +517,8 @@ fun LessonScreen(
                     .fillMaxWidth()
                     .background(if (isCorrect) PengoGreenBgTint else PengoRedBgTint)
                     .border(
-                        width = 2.dp,
-                        color = if (isCorrect) PengoGreen.copy(alpha = 0.5f) else PengoRed.copy(alpha = 0.5f)
+                        width = 1.dp,
+                        color = if (isCorrect) PengoGreen.copy(alpha = 0.4f) else PengoRed.copy(alpha = 0.4f)
                     )
                     .padding(horizontal = 20.dp, vertical = 18.dp)
             ) {
@@ -594,29 +614,30 @@ private fun LearnCardBody(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            AnimatedPenguinCanvas(size = 86.dp, mood = PenguinMood.EXCITED, hat = avatarHat, celebrating = true)
+            AnimatedPenguinCanvas(size = 76.dp, mood = PenguinMood.EXCITED, hat = avatarHat, celebrating = false)
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(PengoBlueBgTint)
-                    .border(2.dp, PengoBlue, RoundedCornerShape(16.dp))
+                    .background(PengoSurface)
+                    .border(1.dp, PengoBorder, RoundedCornerShape(16.dp))
                     .padding(14.dp)
             ) {
                 Text(
-                    "Study this first! No guessing — tap Listen as many times as you want.",
-                    color = PengoTextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
+                    "Take a moment to learn this first. Tap the card to listen.",
+                    color = PengoTextSecondary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
                 )
             }
         }
 
-        // Big Hero Flashcard
+        // Clean Minimalist Hero Flashcard
         PengoCard(
             containerColor = PengoSurface,
-            borderColor = PengoBlue,
-            lipDepth = 4.dp,
+            borderColor = PengoBlue.copy(alpha = 0.55f),
+            borderWidth = 1.dp,
+            lipDepth = 2.dp,
             onClick = {
                 if (ex.speakText.isNotEmpty()) audio.speak(ex.speakText, ex.speakLocale, slow = false)
             },
@@ -632,16 +653,16 @@ private fun LearnCardBody(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(PengoBlue.copy(alpha = 0.2f))
+                        .background(PengoBlue.copy(alpha = 0.14f))
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
-                    Text("NEW WORD", color = PengoBlue, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    Text("LEARN FIRST", color = PengoBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
                 }
 
                 Text(
                     text = ex.targetText,
                     color = PengoTextPrimary,
-                    fontSize = 40.sp,
+                    fontSize = 36.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center
                 )
@@ -650,8 +671,8 @@ private fun LearnCardBody(
                     Text(
                         text = ex.romaji,
                         color = PengoBlue,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -662,16 +683,16 @@ private fun LearnCardBody(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(PengoGreen.copy(alpha = 0.16f))
-                        .border(2.dp, PengoGreen, RoundedCornerShape(14.dp))
+                        .background(PengoGreen.copy(alpha = 0.12f))
+                        .border(1.dp, PengoGreen.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
                         .padding(vertical = 14.dp, horizontal = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "= ${ex.correctAnswer}",
+                        text = ex.correctAnswer,
                         color = PengoGreen,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -679,10 +700,10 @@ private fun LearnCardBody(
                 if (ex.hint.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "💡 ${ex.hint}",
+                        text = ex.hint,
                         color = PengoTextSecondary,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center,
                         lineHeight = 18.sp
                     )

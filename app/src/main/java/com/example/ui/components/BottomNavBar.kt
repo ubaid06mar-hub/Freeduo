@@ -72,72 +72,109 @@ fun PengoBottomNavBar(
             .fillMaxWidth()
             .background(PengoBg)
     ) {
-        HorizontalDivider(color = PengoBorder, thickness = 2.dp)
+        HorizontalDivider(color = PengoBorder.copy(alpha = 0.65f), thickness = 1.dp)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .height(68.dp)
-                .padding(horizontal = 6.dp),
+                .height(64.dp)
+                .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val inactive = Color(0xFF6B818E)
             NavTabItem(
                 selected = currentTab == AppTab.LEARN,
                 onClick = { onSelectTab(AppTab.LEARN) },
+                accentColor = PengoBlue,
                 tag = "nav_learn",
                 contentDescription = "Learn"
             ) {
-                Icon(Icons.Rounded.Home, contentDescription = null, tint = PengoGold, modifier = Modifier.size(28.dp))
+                Icon(
+                    Icons.Rounded.Home,
+                    contentDescription = null,
+                    tint = if (currentTab == AppTab.LEARN) PengoBlue else inactive,
+                    modifier = Modifier.size(25.dp)
+                )
             }
             NavTabItem(
                 selected = currentTab == AppTab.QUESTS,
                 onClick = { onSelectTab(AppTab.QUESTS) },
+                accentColor = PengoOrange,
                 showDot = hasClaimableQuest,
                 tag = "nav_quests",
                 contentDescription = "Quests"
             ) {
-                Icon(Icons.Rounded.Inventory2, contentDescription = null, tint = PengoOrange, modifier = Modifier.size(26.dp))
+                Icon(
+                    Icons.Rounded.Inventory2,
+                    contentDescription = null,
+                    tint = if (currentTab == AppTab.QUESTS) PengoOrange else inactive,
+                    modifier = Modifier.size(23.dp)
+                )
             }
             NavTabItem(
                 selected = currentTab == AppTab.LEAGUES,
                 onClick = { onSelectTab(AppTab.LEAGUES) },
+                accentColor = PengoGold,
                 tag = "nav_leagues",
                 contentDescription = "Leagues"
             ) {
-                Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = Color(0xFFD2934A), modifier = Modifier.size(26.dp))
+                Icon(
+                    Icons.Rounded.EmojiEvents,
+                    contentDescription = null,
+                    tint = if (currentTab == AppTab.LEAGUES) PengoGold else inactive,
+                    modifier = Modifier.size(23.dp)
+                )
             }
             NavTabItem(
                 selected = currentTab == AppTab.CHARACTERS,
                 onClick = { onSelectTab(AppTab.CHARACTERS) },
+                accentColor = PengoBlue,
                 tag = "nav_characters",
                 contentDescription = "Characters"
             ) {
                 if (isJapaneseCourse) {
-                    Text("あ", color = PengoBlue, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "あ",
+                        color = if (currentTab == AppTab.CHARACTERS) PengoBlue else inactive,
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
                 } else {
-                    Icon(Icons.Rounded.Translate, contentDescription = null, tint = PengoBlue, modifier = Modifier.size(25.dp))
+                    Icon(
+                        Icons.Rounded.Translate,
+                        contentDescription = null,
+                        tint = if (currentTab == AppTab.CHARACTERS) PengoBlue else inactive,
+                        modifier = Modifier.size(23.dp)
+                    )
                 }
             }
             NavTabItem(
                 selected = currentTab == AppTab.FEED,
                 onClick = { onSelectTab(AppTab.FEED) },
+                accentColor = PengoPink,
                 tag = "nav_feed",
                 contentDescription = "Feed"
             ) {
-                Icon(Icons.Rounded.Favorite, contentDescription = null, tint = PengoPink, modifier = Modifier.size(25.dp))
+                Icon(
+                    Icons.Rounded.Favorite,
+                    contentDescription = null,
+                    tint = if (currentTab == AppTab.FEED) PengoPink else inactive,
+                    modifier = Modifier.size(22.dp)
+                )
             }
             NavTabItem(
                 selected = currentTab == AppTab.PROFILE,
                 onClick = { onSelectTab(AppTab.PROFILE) },
+                accentColor = PengoQuestPurple,
                 tag = "nav_more",
                 contentDescription = "More and Profile"
             ) {
                 Icon(
                     imageVector = Icons.Rounded.MoreHoriz,
                     contentDescription = null,
-                    tint = PengoQuestPurple,
-                    modifier = Modifier.size(26.dp)
+                    tint = if (currentTab == AppTab.PROFILE) PengoQuestPurple else inactive,
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
@@ -148,33 +185,29 @@ fun PengoBottomNavBar(
 private fun NavTabItem(
     selected: Boolean,
     onClick: () -> Unit,
+    accentColor: Color = PengoBlue,
     showDot: Boolean = false,
     tag: String,
     contentDescription: String,
     icon: @Composable () -> Unit
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     val scale by animateFloatAsState(
-        targetValue = if (selected) 1.09f else 0.94f,
-        animationSpec = spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium),
+        targetValue = if (selected) 1.06f else 0.96f,
+        animationSpec = spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMedium),
         label = "tab_scale"
     )
     val bgColor by animateColorAsState(
-        targetValue = if (selected) PengoBlueBgTint else Color.Transparent,
-        animationSpec = tween(220),
+        targetValue = if (selected) accentColor.copy(alpha = 0.14f) else Color.Transparent,
+        animationSpec = tween(200),
         label = "tab_bg"
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) PengoBlue else Color.Transparent,
-        animationSpec = tween(220),
-        label = "tab_border"
     )
     val dotPulse = if (showDot) {
         val inf = rememberInfiniteTransition(label = "quest_dot")
         val p by inf.animateFloat(
             initialValue = 0.85f,
-            targetValue = 1.28f,
-            animationSpec = infiniteRepeatable(tween(720, easing = EaseInOutSine), RepeatMode.Reverse),
+            targetValue = 1.24f,
+            animationSpec = infiniteRepeatable(tween(760, easing = EaseInOutSine), RepeatMode.Reverse),
             label = "dot_scale"
         )
         p
@@ -183,14 +216,13 @@ private fun NavTabItem(
     Box(
         modifier = Modifier
             .testTag(tag)
-            .size(width = 52.dp, height = 48.dp)
+            .size(width = 50.dp, height = 48.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
             .clip(shape)
             .background(bgColor)
-            .border(2.dp, borderColor, shape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -203,8 +235,8 @@ private fun NavTabItem(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = (-7).dp, y = 7.dp)
-                    .size(10.dp)
+                    .offset(x = (-9).dp, y = 9.dp)
+                    .size(9.dp)
                     .graphicsLayer {
                         scaleX = dotPulse
                         scaleY = dotPulse

@@ -172,6 +172,5 @@ sealed interface OverlayScreen {
     ) : OverlayScreen
     data class UnitGuidebook(val unit: UnitData, val courseId: String) : OverlayScreen
     data object ChessBotArena : OverlayScreen
-    data class TechRival(val initialTopic: String = "ai_basics") : OverlayScreen
     data class SpeedBlitz(val courseId: String) : OverlayScreen
 }
