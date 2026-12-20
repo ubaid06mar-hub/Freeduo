@@ -126,7 +126,10 @@ fun LearnScreen(
     onOpenSections: () -> Unit,
     onOpenGuidebook: (UnitData) -> Unit,
     onOpenNode: (Int, Int, PathNodeData) -> Unit,
-    onOpenShop: () -> Unit
+    onOpenShop: () -> Unit,
+    onOpenChessBots: () -> Unit,
+    onOpenTechRival: (String) -> Unit,
+    onOpenSpeedBlitz: () -> Unit
 ) {
     val activeEnrollment = enrolledCourses.firstOrNull { it.courseId == course.id }
     val sectionIndex = (activeEnrollment?.currentSectionIndex ?: 0).coerceIn(0, course.sections.lastIndex)
@@ -187,6 +190,89 @@ fun LearnScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp, start = 16.dp, end = 16.dp)
             ) {
+                // Quick-Launch Arcade Strip: Chess Bots, VS CHAD.GPT, Speed Blitz!
+                item(key = "arcade_strip") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ArcadeMiniCard(
+                            emoji = "♟️",
+                            title = "Chess Bots",
+                            subtitle = "5 ELO bots",
+                            accent = Color(0xFF00CD9C),
+                            onClick = onOpenChessBots,
+                            modifier = Modifier.weight(1f).testTag("arcade_chess_bots")
+                        )
+                        ArcadeMiniCard(
+                            emoji = "🤖",
+                            title = "CHAD.GPT",
+                            subtitle = "Tech Rival",
+                            accent = Color(0xFFFF4B4B),
+                            onClick = {
+                                val topic = if (course.id in setOf("python", "ai_basics", "web_dev", "cybersecurity", "linux_cli")) course.id else "ai_basics"
+                                onOpenTechRival(topic)
+                            },
+                            modifier = Modifier.weight(1f).testTag("arcade_tech_rival")
+                        )
+                        ArcadeMiniCard(
+                            emoji = "⚡",
+                            title = "60s Blitz",
+                            subtitle = "Combo XP",
+                            accent = PengoOrange,
+                            onClick = onOpenSpeedBlitz,
+                            modifier = Modifier.weight(1f).testTag("arcade_speed_blitz")
+                        )
+                    }
+                }
+
+                // Contextual Hero Banner when inside Chess or Tech courses!
+                if (course.id == "chess") {
+                    item(key = "chess_hero_banner") {
+                        PengoCard(
+                            containerColor = Color(0xFF00CD9C).copy(alpha = 0.16f),
+                            borderColor = Color(0xFF00CD9C),
+                            onClick = onOpenChessBots,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                AnimatedPenguinCanvas(size = 54.dp, mood = PenguinMood.COOL, hat = "crown", celebrating = true, interactive = false)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("PLAY REAL 8×8 CHESS BOTS", color = Color(0xFF00CD9C), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("Waddles (400) → GM Pengo (1900 ELO) • Offline!", color = PengoTextSecondary, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                } else if (course.id in setOf("python", "ai_basics", "web_dev", "cybersecurity", "linux_cli")) {
+                    item(key = "rival_hero_banner") {
+                        PengoCard(
+                            containerColor = Color(0xFFFF4B4B).copy(alpha = 0.15f),
+                            borderColor = Color(0xFFFF4B4B),
+                            onClick = { onOpenTechRival(course.id) },
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                ChadGptAvatar(size = 52.dp, mood = "RAGE")
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("DUEL CHAD.GPT (HATES YOU!)", color = Color(0xFFFF4B4B), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("He uses ChatGPT for everything — crush his ego!", color = PengoTextSecondary, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+
                 allEntries.forEachIndexed { globalUnitPos, (sIdx, uIdx, unit) ->
                     item(key = "banner_${sIdx}_${uIdx}") {
                         SnowCappedUnitBanner(
@@ -855,6 +941,37 @@ private fun PathCircleNode(
                     Icon(Icons.Rounded.Star, contentDescription = null, tint = PengoGold, modifier = Modifier.size(14.dp))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ArcadeMiniCard(
+    emoji: String,
+    title: String,
+    subtitle: String,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    PengoCard(
+        containerColor = accent.copy(alpha = 0.14f),
+        borderColor = accent.copy(alpha = 0.85f),
+        lipDepth = 3.dp,
+        cornerRadius = 14.dp,
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(emoji, fontSize = 20.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(title, color = PengoTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            Text(subtitle, color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
         }
     }
 }

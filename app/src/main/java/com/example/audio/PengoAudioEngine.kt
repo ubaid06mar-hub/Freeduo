@@ -118,6 +118,67 @@ class PengoAudioEngine(context: Context) {
         }
     }
 
+    fun playChessMove() {
+        if (!soundEnabled) return
+        hapticClick(strong = false)
+        scope.launch {
+            playToneSequence(listOf(ToneNote(310.0, 42, 0.28), ToneNote(195.0, 55, 0.22)))
+        }
+    }
+
+    fun playChessCapture() {
+        if (!soundEnabled) return
+        hapticClick(strong = true)
+        scope.launch {
+            playToneSequence(
+                listOf(
+                    ToneNote(420.0, 45, 0.34),
+                    ToneNote(220.0, 80, 0.38)
+                )
+            )
+        }
+    }
+
+    fun playChessCheck() {
+        if (!soundEnabled) return
+        hapticClick(strong = true)
+        scope.launch {
+            playToneSequence(
+                listOf(
+                    ToneNote(620.0, 80, 0.36),
+                    ToneNote(880.0, 140, 0.40)
+                )
+            )
+        }
+    }
+
+    fun playRivalRoast() {
+        if (!soundEnabled) return
+        hapticClick(strong = false)
+        scope.launch {
+            playToneSequence(
+                listOf(
+                    ToneNote(340.0, 65, 0.30),
+                    ToneNote(280.0, 65, 0.30),
+                    ToneNote(210.0, 120, 0.34)
+                )
+            )
+        }
+    }
+
+    fun playComboUp(combo: Int) {
+        if (!soundEnabled) return
+        val base = 440.0 + (combo.coerceAtMost(8) * 55.0)
+        scope.launch {
+            playToneSequence(
+                listOf(
+                    ToneNote(base, 65, 0.30),
+                    ToneNote(base * 1.25, 110, 0.34)
+                )
+            )
+        }
+    }
+
     fun hapticClick(strong: Boolean = false) {
         if (!hapticsEnabled) return
         try {

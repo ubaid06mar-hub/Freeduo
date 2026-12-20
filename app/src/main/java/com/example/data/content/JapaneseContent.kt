@@ -159,10 +159,46 @@ object JapaneseContent {
 
     private fun orderFoodExercises(): List<Exercise> = listOf(
         Exercise(
+            id = "jp_u1_learn_mizu",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • JAPANESE",
+            prompt = "Meet a key word: Water",
+            targetText = "みず",
+            romaji = "mizu",
+            speakText = "みず",
+            speakLocale = jp,
+            correctAnswer = "Water",
+            hint = "みず (mizu) means water! Picture a misty blue river — mi-zu."
+        ),
+        Exercise(
+            id = "jp_u1_learn_ocha",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • JAPANESE",
+            prompt = "Meet a key word: Green Tea",
+            targetText = "おちゃ",
+            romaji = "ocha",
+            speakText = "おちゃ",
+            speakLocale = jp,
+            correctAnswer = "Green tea",
+            hint = "おちゃ (ocha) means green tea! The 'o' makes it polite — sounds like 'oh-cha!'"
+        ),
+        Exercise(
+            id = "jp_u1_learn_sushi",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • JAPANESE",
+            prompt = "Meet two more food words",
+            targetText = "すし / ください",
+            romaji = "sushi / kudasai",
+            speakText = "すし、ください",
+            speakLocale = jp,
+            correctAnswer = "Sushi / please",
+            hint = "Add ください (kudasai) after any item to politely say 'please'!"
+        ),
+        Exercise(
             id = "jp_u1_e1",
             type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "NEW WORD",
-            prompt = "Which one of these is \"green tea\"?",
+            tag = "QUICK CHECK",
+            prompt = "Now you know it! Which one means \"green tea\"?",
             targetText = "green tea",
             speakText = "おちゃ",
             speakLocale = jp,
@@ -171,10 +207,23 @@ object JapaneseContent {
             hint = "Ocha means green tea in Japanese."
         ),
         Exercise(
+            id = "jp_u1_e1b",
+            type = ExerciseType.MULTIPLE_CHOICE,
+            tag = "QUICK CHECK",
+            prompt = "What does みず (mizu) mean?",
+            targetText = "みず",
+            romaji = "mizu",
+            speakText = "みず",
+            speakLocale = jp,
+            options = listOf("Water", "Green tea", "Sushi", "Rice"),
+            correctAnswer = "Water",
+            hint = "Remember the first card! みず (mizu) = Water."
+        ),
+        Exercise(
             id = "jp_u1_e2",
             type = ExerciseType.WORD_BANK,
             tag = "TRANSLATE THIS",
-            prompt = "Translate this sentence",
+            prompt = "Translate this sentence (と = and)",
             targetText = "みず と おちゃ、ください。",
             romaji = "mizu to ocha, kudasai.",
             speakText = "みずとおちゃ、ください",
@@ -223,9 +272,33 @@ object JapaneseContent {
 
     private fun greetingsExercises(): List<Exercise> = listOf(
         Exercise(
+            id = "jp_u2_learn1",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • GREETINGS",
+            prompt = "Say hello in Japanese!",
+            targetText = "こんにちは",
+            romaji = "konnichiwa",
+            speakText = "こんにちは",
+            speakLocale = jp,
+            correctAnswer = "Hello / Good afternoon",
+            hint = "こんにちは (konnichiwa) is the classic daytime greeting — friendly and polite!"
+        ),
+        Exercise(
+            id = "jp_u2_learn2",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • POLITE",
+            prompt = "Say thank you & good morning",
+            targetText = "ありがとう / おはよう",
+            romaji = "arigatou / ohayou gozaimasu",
+            speakText = "ありがとう",
+            speakLocale = jp,
+            correctAnswer = "Thank you / Good morning",
+            hint = "ありがとう (arigatou) = Thank you. おはようございます (ohayou gozaimasu) = Good morning!"
+        ),
+        Exercise(
             id = "jp_u2_e1",
             type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "GREETINGS",
+            tag = "QUICK CHECK",
             prompt = "How do you say \"Hello\"?",
             targetText = "Hello",
             speakText = "こんにちは",
@@ -275,9 +348,21 @@ object JapaneseContent {
 
     private fun travelExercises(): List<Exercise> = listOf(
         Exercise(
+            id = "jp_u3_learn1",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • TRAVEL",
+            prompt = "Meet a key travel word",
+            targetText = "えき",
+            romaji = "eki",
+            speakText = "えき",
+            speakLocale = jp,
+            correctAnswer = "Train station",
+            hint = "えき (eki) means train station. Add は どこ です か？ (wa doko desu ka?) to ask 'Where is...?'"
+        ),
+        Exercise(
             id = "jp_u3_e1",
             type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "GETTING AROUND",
+            tag = "QUICK CHECK",
             prompt = "What does えき (eki) mean?",
             targetText = "えき",
             romaji = "eki",
@@ -316,9 +401,21 @@ object JapaneseContent {
 
     private fun numbersExercises(): List<Exercise> = listOf(
         Exercise(
+            id = "jp_u4_learn1",
+            type = ExerciseType.LEARN_CARD,
+            tag = "LEARN FIRST • NUMBERS",
+            prompt = "Count with Pengo!",
+            targetText = "一・二・三・十",
+            romaji = "ichi (1) • ni (2) • san (3) • juu (10)",
+            speakText = "いち、に、さん、じゅう",
+            speakLocale = jp,
+            correctAnswer = "1, 2, 3, 10",
+            hint = "Look at the lines! 一 = 1 line, 二 = 2 lines, 三 = 3 lines. Easy!"
+        ),
+        Exercise(
             id = "jp_u4_e1",
             type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "NUMBERS",
+            tag = "QUICK CHECK",
             prompt = "What number is さん (san)?",
             targetText = "三 / さん",
             romaji = "san",

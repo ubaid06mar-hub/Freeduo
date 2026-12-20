@@ -12,6 +12,7 @@ enum class PathNodeType {
 }
 
 enum class ExerciseType {
+    LEARN_CARD,
     WORD_BANK,
     MULTIPLE_CHOICE,
     LISTENING,
@@ -170,4 +171,7 @@ sealed interface OverlayScreen {
         val practicedChars: List<CharacterItem> = emptyList()
     ) : OverlayScreen
     data class UnitGuidebook(val unit: UnitData, val courseId: String) : OverlayScreen
+    data object ChessBotArena : OverlayScreen
+    data class TechRival(val initialTopic: String = "ai_basics") : OverlayScreen
+    data class SpeedBlitz(val courseId: String) : OverlayScreen
 }

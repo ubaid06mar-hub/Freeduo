@@ -159,7 +159,7 @@ fun CoursePickerScreen(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = { Text("Search Korean, German, Python, Arabic…", color = PengoTextSecondary) },
+            placeholder = { Text("Search AI, Python, Kazakh, Chess, Zulu…", color = PengoTextSecondary) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = PengoBlue) },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
@@ -258,15 +258,20 @@ fun CoursePickerScreen(
                                         fontWeight = FontWeight.ExtraBold,
                                         modifier = Modifier.weight(1f)
                                     )
+                                    val badgeColor = when (item.badge) {
+                                        "RIVAL BOT" -> Color(0xFFFF4B4B)
+                                        "BOTS!" -> Color(0xFF00CD9C)
+                                        else -> PengoGreen
+                                    }
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .background(PengoGreen.copy(alpha = 0.16f))
+                                            .background(badgeColor.copy(alpha = 0.16f))
                                             .padding(horizontal = 8.dp, vertical = 4.dp)
                                     ) {
                                         Text(
                                             item.badge,
-                                            color = PengoGreen,
+                                            color = badgeColor,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.ExtraBold
                                         )

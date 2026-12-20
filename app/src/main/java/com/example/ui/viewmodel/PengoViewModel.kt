@@ -278,6 +278,45 @@ class PengoViewModel(
         _overlay.value = OverlayScreen.UnitGuidebook(unit, courseId)
     }
 
+    fun openChessBots() {
+        audio.playPop()
+        _courseSwitcherOpen.value = false
+        _overlay.value = OverlayScreen.ChessBotArena
+    }
+
+    fun openTechRival(topicId: String = "ai_basics") {
+        audio.playPop()
+        _courseSwitcherOpen.value = false
+        _overlay.value = OverlayScreen.TechRival(topicId)
+    }
+
+    fun openSpeedBlitz(courseId: String) {
+        audio.playPop()
+        _courseSwitcherOpen.value = false
+        _overlay.value = OverlayScreen.SpeedBlitz(courseId)
+    }
+
+    fun awardBonusXp(xpEarned: Int, bannerMsg: String) {
+        audio.playCelebration()
+        _confettiTrigger.value++
+        viewModelScope.launch {
+            repo.recordLessonComplete(
+                courseId = profile.value.activeCourseId,
+                sectionIndex = 0,
+                unitIndex = 0,
+                nodeIndex = 98,
+                nodeTitle = bannerMsg,
+                xpEarned = xpEarned,
+                accuracyPercent = 100,
+                rewardGems = 20,
+                isCharacterDrill = true,
+                practicedSymbols = emptyList()
+            )
+            pushProfileToCloud()
+            showBanner("+$xpEarned XP • $bannerMsg")
+        }
+    }
+
     fun closeOverlay() {
         audio.playPop()
         _overlay.value = OverlayScreen.None

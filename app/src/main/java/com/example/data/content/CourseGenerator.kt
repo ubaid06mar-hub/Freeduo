@@ -189,18 +189,43 @@ object CourseGenerator {
             .distinct().sortedBy { it.hashCode() + seed }
 
         val list = mutableListOf<Exercise>(
+            // Teach FIRST before testing!
+            Exercise(
+                id = "${idPrefix}_learn1",
+                type = ExerciseType.LEARN_CARD,
+                tag = "LEARN FIRST • $courseName",
+                prompt = "Meet this new word before your quiz!",
+                targetText = main.target,
+                romaji = main.reading,
+                speakText = main.target,
+                speakLocale = locale,
+                correctAnswer = main.meaning,
+                hint = main.tip.ifEmpty { "Listen closely and repeat \"${main.reading}\" out loud — it means \"${main.meaning}\"." }
+            ),
             Exercise(
                 id = "${idPrefix}_mc1",
                 type = ExerciseType.MULTIPLE_CHOICE,
-                tag = "NEW WORD",
-                prompt = "What does this mean in $courseName?",
+                tag = "QUICK CHECK",
+                prompt = "Now you know it! What does \"${main.target}\" mean?",
                 targetText = main.target,
                 romaji = main.reading,
                 speakText = main.target,
                 speakLocale = locale,
                 options = mcOptions,
                 correctAnswer = main.meaning,
-                hint = "${main.target} is pronounced \"${main.reading}\"."
+                hint = "${main.target} (${main.reading}) means \"${main.meaning}\"."
+            ),
+            Exercise(
+                id = "${idPrefix}_learn2",
+                type = ExerciseType.LEARN_CARD,
+                tag = "LEARN FIRST • $courseName",
+                prompt = "One more word to remember!",
+                targetText = second.target,
+                romaji = second.reading,
+                speakText = second.target,
+                speakLocale = locale,
+                correctAnswer = second.meaning,
+                hint = second.tip.ifEmpty { "Say \"${second.reading}\" to mean \"${second.meaning}\" in $courseName!" }
             ),
             Exercise(
                 id = "${idPrefix}_mc2",
@@ -211,7 +236,8 @@ object CourseGenerator {
                 speakText = second.target,
                 speakLocale = locale,
                 options = revOptions,
-                correctAnswer = second.target
+                correctAnswer = second.target,
+                hint = "Remember: ${second.meaning} = ${second.target} (${second.reading})"
             ),
             Exercise(
                 id = "${idPrefix}_listen",

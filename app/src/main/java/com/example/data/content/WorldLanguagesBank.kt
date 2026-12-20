@@ -455,6 +455,166 @@ object WorldLanguagesBank {
             VocabItem("Ĝis revido", "jees reh-VEE-doh", "Goodbye"),
             VocabItem("Jes", "yes", "Yes"),
             VocabItem("Ne", "neh", "No")
+        )),
+        LanguageCourseSpec("kazakh", "Kazakh", "Қазақ тілі", "KZ", "kk-KZ", Color(0xFF00AFCA), "Asian", listOf(
+            VocabItem("Сәлем", "sah-LEM", "Hello"),
+            VocabItem("Рақмет", "rahk-MET", "Thank you"),
+            VocabItem("Су", "soo", "Water"),
+            VocabItem("Нан", "nahn", "Bread"),
+            VocabItem("Иә", "ee-YEH", "Yes"),
+            VocabItem("Жоқ", "zhohk", "No"),
+            VocabItem("Дос", "dohs", "Friend"),
+            VocabItem("Қайырлы таң", "kah-yeer-LUH tahn", "Good morning")
+        )),
+        LanguageCourseSpec("uzbek", "Uzbek", "Oʻzbekcha", "UZ", "uz-UZ", Color(0xFF1EB53A), "Asian", listOf(
+            VocabItem("Salom", "sah-LOHM", "Hello"),
+            VocabItem("Rahmat", "rahkh-MAHT", "Thank you"),
+            VocabItem("Suv", "soov", "Water"),
+            VocabItem("Non", "nohn", "Bread"),
+            VocabItem("Ha", "hah", "Yes"),
+            VocabItem("Yoʻq", "yohk", "No"),
+            VocabItem("Doʻst", "dohst", "Friend"),
+            VocabItem("Xayr", "khah-YEER", "Goodbye")
+        )),
+        LanguageCourseSpec("georgian", "Georgian", "ქართული", "GE", "ka-GE", Color(0xFFFF4B4B), "European", listOf(
+            VocabItem("გამარჯობა", "ga-mar-JO-ba", "Hello"),
+            VocabItem("მადლობა", "mad-LO-ba", "Thank you"),
+            VocabItem("წყალი", "tsqa-li", "Water"),
+            VocabItem("პური", "pu-ri", "Bread"),
+            VocabItem("კი", "kee", "Yes"),
+            VocabItem("არა", "ah-rah", "No"),
+            VocabItem("მეგობარი", "me-go-BA-ri", "Friend"),
+            VocabItem("ნახვამდის", "nakh-vam-dees", "Goodbye")
+        )),
+        LanguageCourseSpec("armenian", "Armenian", "Հայերեն", "AM", "hy-AM", Color(0xFFF2A800), "European", listOf(
+            VocabItem("Բարև", "bah-REV", "Hello"),
+            VocabItem("Շնորհակալություն", "shnor-ha-ka-lu-TYUN", "Thank you"),
+            VocabItem("Ջուր", "joor", "Water"),
+            VocabItem("Հաց", "hahts", "Bread"),
+            VocabItem("Այո", "ah-YO", "Yes"),
+            VocabItem("Ոչ", "vohch", "No"),
+            VocabItem("Ընկեր", "uhn-KER", "Friend"),
+            VocabItem("Ցտեսություն", "tste-su-TYUN", "Goodbye")
+        )),
+        LanguageCourseSpec("nepali", "Nepali", "नेपाली", "NP", "ne-NP", Color(0xFFDC143C), "Asian", listOf(
+            VocabItem("नमस्ते", "na-mas-TE", "Hello"),
+            VocabItem("धन्यवाद", "dhan-ya-VAAD", "Thank you"),
+            VocabItem("पानी", "PAA-nee", "Water"),
+            VocabItem("चिया", "CHEE-yaa", "Tea"),
+            VocabItem("हो", "hoh", "Yes"),
+            VocabItem("होइन", "hoh-ee-na", "No"),
+            VocabItem("साथी", "SAA-thee", "Friend"),
+            VocabItem("किताब", "kee-TAAB", "Book")
+        )),
+        LanguageCourseSpec("sinhala", "Sinhala", "සිංහල", "LK", "si-LK", Color(0xFF8D153A), "Asian", listOf(
+            VocabItem("ආයුබෝවන්", "aa-yu-BO-wan", "Hello"),
+            VocabItem("ස්තුතියි", "sthu-THI-yi", "Thank you"),
+            VocabItem("වතුර", "wa-THU-ra", "Water"),
+            VocabItem("තේ", "theh", "Tea"),
+            VocabItem("ඔව්", "ow", "Yes"),
+            VocabItem("නැහැ", "na-HA", "No"),
+            VocabItem("මිතුරා", "mi-THU-raa", "Friend"),
+            VocabItem("පොත", "PO-tha", "Book")
+        )),
+        LanguageCourseSpec("khmer", "Khmer", "ភាសាខ្មែរ", "KH", "km-KH", Color(0xFF032EA1), "Asian", listOf(
+            VocabItem("សួស្តី", "sues-DEY", "Hello"),
+            VocabItem("អរគុណ", "aw-KOON", "Thank you"),
+            VocabItem("ទឹក", "teuk", "Water"),
+            VocabItem("បាយ", "baay", "Rice"),
+            VocabItem("បាទ / ចាស", "baat / jaa", "Yes"),
+            VocabItem("ទេ", "tey", "No"),
+            VocabItem("មិត្ត", "met", "Friend"),
+            VocabItem("លាហើយ", "lia-HAEY", "Goodbye")
+        )),
+        LanguageCourseSpec("amharic", "Amharic", "አማርኛ", "ET", "am-ET", Color(0xFF078930), "World", listOf(
+            VocabItem("ሰላም", "se-LAAM", "Hello"),
+            VocabItem("አመሰግናለሁ", "a-me-seg-na-LE-hu", "Thank you"),
+            VocabItem("ውሃ", "wu-HA", "Water"),
+            VocabItem("ዳቦ", "da-BO", "Bread"),
+            VocabItem("አዎ", "a-WO", "Yes"),
+            VocabItem("አይ", "ay", "No"),
+            VocabItem("ጓደኛ", "gwa-de-NYA", "Friend"),
+            VocabItem("ደህና ሁን", "de-hna hun", "Goodbye")
+        )),
+        LanguageCourseSpec("yoruba", "Yoruba", "Èdè Yorùbá", "NG", "yo-NG", Color(0xFF008751), "World", listOf(
+            VocabItem("Báwo", "BAH-woh", "Hello"),
+            VocabItem("Ẹ ṣé", "eh SHEH", "Thank you"),
+            VocabItem("Omi", "OH-mee", "Water"),
+            VocabItem("Búrẹ́dì", "BOO-reh-dee", "Bread"),
+            VocabItem("Bẹ́ẹ̀ni", "BEH-nee", "Yes"),
+            VocabItem("Rárá", "RAH-rah", "No"),
+            VocabItem("Ọ̀rẹ́", "oh-REH", "Friend"),
+            VocabItem("Ó dàbọ̀", "OH dah-boh", "Goodbye")
+        )),
+        LanguageCourseSpec("zulu", "Zulu", "isiZulu", "ZA", "zu-ZA", Color(0xFF007749), "World", listOf(
+            VocabItem("Sawubona", "sah-woo-BOH-nah", "Hello"),
+            VocabItem("Ngiyabonga", "ngee-yah-BOH-ngah", "Thank you"),
+            VocabItem("Amanzi", "ah-MAHN-zee", "Water"),
+            VocabItem("Isinkwa", "ee-SEEN-kwah", "Bread"),
+            VocabItem("Yebo", "YEH-boh", "Yes"),
+            VocabItem("Cha", "chah", "No"),
+            VocabItem("Umngane", "oom-NGAH-neh", "Friend"),
+            VocabItem("Hamba kahle", "HAHM-bah KAH-hleh", "Goodbye")
+        )),
+        LanguageCourseSpec("basque", "Basque", "Euskara", "ES", "eu-ES", Color(0xFF2D8C4E), "European", listOf(
+            VocabItem("Kaixo", "KY-shoh", "Hello"),
+            VocabItem("Eskerrik asko", "es-KEH-reek AHS-koh", "Thank you"),
+            VocabItem("Ura", "OO-rah", "Water"),
+            VocabItem("Ogia", "oh-GEE-ah", "Bread"),
+            VocabItem("Bai", "bye", "Yes"),
+            VocabItem("Ez", "ehz", "No"),
+            VocabItem("Laguna", "lah-GOO-nah", "Friend"),
+            VocabItem("Agur", "ah-GOOR", "Goodbye")
+        )),
+        LanguageCourseSpec("serbian", "Serbian", "Српски", "RS", "sr-RS", Color(0xFFC6363C), "European", listOf(
+            VocabItem("Здраво", "ZDRAH-voh", "Hello"),
+            VocabItem("Хвала", "KHVAH-lah", "Thank you"),
+            VocabItem("Вода", "VOH-dah", "Water"),
+            VocabItem("Хлеб", "khleb", "Bread"),
+            VocabItem("Да", "dah", "Yes"),
+            VocabItem("Не", "neh", "No"),
+            VocabItem("Пријатељ", "pree-YAH-tely", "Friend"),
+            VocabItem("Довиђења", "doh-vee-JEH-nyah", "Goodbye")
+        )),
+        LanguageCourseSpec("croatian", "Croatian", "Hrvatski", "HR", "hr-HR", Color(0xFFFF0000), "European", listOf(
+            VocabItem("Bok", "bohk", "Hello"),
+            VocabItem("Hvala", "HVAH-lah", "Thank you"),
+            VocabItem("Voda", "VOH-dah", "Water"),
+            VocabItem("Kruh", "krooh", "Bread"),
+            VocabItem("Da", "dah", "Yes"),
+            VocabItem("Ne", "neh", "No"),
+            VocabItem("Prijatelj", "pree-YAH-tely", "Friend"),
+            VocabItem("Doviđenja", "doh-vee-JEH-nyah", "Goodbye")
+        )),
+        LanguageCourseSpec("slovak", "Slovak", "Slovenčina", "SK", "sk-SK", Color(0xFF0B4EA2), "European", listOf(
+            VocabItem("Ahoj", "ah-HOY", "Hello"),
+            VocabItem("Ďakujem", "DYAH-koo-yem", "Thank you"),
+            VocabItem("Voda", "VOH-dah", "Water"),
+            VocabItem("Chlieb", "khlyeb", "Bread"),
+            VocabItem("Áno", "AH-noh", "Yes"),
+            VocabItem("Nie", "nyeh", "No"),
+            VocabItem("Priateľ", "PRYAH-tyel", "Friend"),
+            VocabItem("Dovidenia", "doh-vee-DEH-nyah", "Goodbye")
+        )),
+        LanguageCourseSpec("estonian", "Estonian", "Eesti", "EE", "et-EE", Color(0xFF0072CE), "European", listOf(
+            VocabItem("Tere", "TEH-reh", "Hello"),
+            VocabItem("Aitäh", "eye-TAH", "Thank you"),
+            VocabItem("Vesi", "VEH-see", "Water"),
+            VocabItem("Leib", "layb", "Bread"),
+            VocabItem("Jah", "yah", "Yes"),
+            VocabItem("Ei", "ay", "No"),
+            VocabItem("Sõber", "SUH-behr", "Friend"),
+            VocabItem("Head aega", "HEH-ad AH-eh-gah", "Goodbye")
+        )),
+        LanguageCourseSpec("maltese", "Maltese", "Malti", "MT", "mt-MT", Color(0xFFCF142B), "European", listOf(
+            VocabItem("Bonġu", "bon-JOO", "Hello"),
+            VocabItem("Grazzi", "GRAHT-see", "Thank you"),
+            VocabItem("Ilma", "EEL-mah", "Water"),
+            VocabItem("Ħobż", "hobz", "Bread"),
+            VocabItem("Iva", "EE-vah", "Yes"),
+            VocabItem("Le", "leh", "No"),
+            VocabItem("Ħabib", "ha-BEEB", "Friend"),
+            VocabItem("Saħħa", "SAH-hah", "Goodbye")
         ))
     )
 

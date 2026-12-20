@@ -68,6 +68,7 @@ import com.example.ui.components.ConfettiBurst
 import com.example.ui.components.PengoBottomNavBar
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CharactersScreen
+import com.example.ui.screens.ChessBotArenaScreen
 import com.example.ui.screens.CoursePickerScreen
 import com.example.ui.screens.FeedScreen
 import com.example.ui.screens.LeaguesScreen
@@ -78,6 +79,8 @@ import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.QuestsScreen
 import com.example.ui.screens.SectionsScreen
 import com.example.ui.screens.ShopScreen
+import com.example.ui.screens.SpeedBlitzScreen
+import com.example.ui.screens.TechRivalScreen
 import com.example.ui.screens.UnitGuidebookScreen
 import com.example.ui.theme.PengoBg
 import com.example.ui.theme.PengoBlue
@@ -318,7 +321,10 @@ fun PengoRootApp(
                             onOpenSections = vm::openSections,
                             onOpenGuidebook = { unit -> vm.openGuidebook(unit, activeCourse.id) },
                             onOpenNode = { sIdx, uIdx, node -> vm.startNodeLesson(activeCourse.id, sIdx, uIdx, node) },
-                            onOpenShop = vm::openShop
+                            onOpenShop = vm::openShop,
+                            onOpenChessBots = vm::openChessBots,
+                            onOpenTechRival = vm::openTechRival,
+                            onOpenSpeedBlitz = { vm.openSpeedBlitz(activeCourse.id) }
                         )
                         AppTab.QUESTS -> QuestsScreen(
                             quests = quests,
@@ -411,6 +417,23 @@ fun PengoRootApp(
                     avatarHat = profile.avatarHat,
                     audio = vm.audio,
                     onComplete = { accuracy -> vm.completeActiveLesson(activeOverlay, accuracy) },
+                    onClose = vm::closeOverlay
+                )
+                OverlayScreen.ChessBotArena -> ChessBotArenaScreen(
+                    audio = vm.audio,
+                    onWinXp = vm::awardBonusXp,
+                    onClose = vm::closeOverlay
+                )
+                is OverlayScreen.TechRival -> TechRivalScreen(
+                    initialTopic = activeOverlay.initialTopic,
+                    audio = vm.audio,
+                    onWinXp = vm::awardBonusXp,
+                    onClose = vm::closeOverlay
+                )
+                is OverlayScreen.SpeedBlitz -> SpeedBlitzScreen(
+                    courseId = activeOverlay.courseId,
+                    audio = vm.audio,
+                    onCompleteXp = vm::awardBonusXp,
                     onClose = vm::closeOverlay
                 )
             }

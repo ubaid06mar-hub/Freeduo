@@ -137,6 +137,8 @@ fun LessonScreen(
     var pairFeedbackWrong by remember { mutableStateOf(false) }
     var selectedChessCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var musicPlayed by remember { mutableStateOf(false) }
+    var comboStreak by remember { mutableIntStateOf(0) }
+    var miniConfetti by remember { mutableIntStateOf(0) }
 
     val currentExercise = queue.getOrNull(currentIndex)
     val shakeOffset = remember { Animatable(0f) }
@@ -149,7 +151,7 @@ fun LessonScreen(
         }
     }
 
-    // Auto-play audio on listening/music questions
+    // Auto-play audio on listening/music/learn-first cards
     LaunchedEffect(currentExercise?.id, currentIndex) {
         answerState = AnswerState.UNCHECKED
         selectedOption = null
@@ -162,7 +164,7 @@ fun LessonScreen(
         musicPlayed = false
 
         val ex = currentExercise ?: return@LaunchedEffect
-        if (ex.type == ExerciseType.LISTENING && ex.speakText.isNotEmpty()) {
+        if ((ex.type == ExerciseType.LISTENING || ex.type == ExerciseType.LEARN_CARD) && ex.speakText.isNotEmpty()) {
             audio.speak(ex.speakText, ex.speakLocale, slow = false)
         } else if (ex.type == ExerciseType.MUSIC_NOTE && ex.musicFrequenciesHz.isNotEmpty()) {
             audio.playPianoNotes(ex.musicFrequenciesHz)
@@ -195,6 +197,7 @@ fun LessonScreen(
 
     val progressFraction = (completedCorrectFirstPass.toFloat() / initialTotal).coerceIn(0f, 1f)
     val canCheck = when (currentExercise.type) {
+        ExerciseType.LEARN_CARD -> true
         ExerciseType.MULTIPLE_CHOICE, ExerciseType.LISTENING, ExerciseType.MUSIC_NOTE -> selectedOption != null
         ExerciseType.WORD_BANK -> chosenWords.isNotEmpty()
         ExerciseType.MATCH_PAIRS -> matchedLefts.size >= currentExercise.pairs.size
@@ -277,6 +280,11 @@ fun LessonScreen(
                     Spacer(Modifier.height(18.dp))
 
                     when (ex.type) {
+                        ExerciseType.LEARN_CARD -> LearnCardBody(
+                            ex = ex,
+                            audio = audio,
+                            avatarHat = avatarHat
+                        )
                         ExerciseType.MULTIPLE_CHOICE -> MultipleChoiceBody(
                             ex = ex,
                             selectedOption = selectedOption,
@@ -408,7 +416,12 @@ fun LessonScreen(
             }
         }
 
-        // Bottom CHECK Button (when unchecked)
+        // Mini celebratory confetti on combo hits!
+        if (miniConfetti > 0) {
+            ConfettiBurst(triggerKey = miniConfetti)
+        }
+
+        // Bottom CHECK / GOT IT Button (when unchecked)
         if (answerState == AnswerState.UNCHECKED && currentExercise.type != ExerciseType.MATCH_PAIRS) {
             Box(
                 modifier = Modifier
@@ -417,9 +430,22 @@ fun LessonScreen(
                     .background(PengoBg)
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
+                val isLearn = currentExercise.type == ExerciseType.LEARN_CARD
                 PengoButton(
-                    text = "CHECK",
+                    text = if (isLearn) "GOT IT — QUIZ ME!" else "CHECK",
                     onClick = {
+                        if (isLearn) {
+                            audio.playCorrect()
+                            completedCorrectFirstPass = (completedCorrectFirstPass + 1).coerceAtMost(initialTotal)
+                            if (currentIndex + 1 >= queue.size) {
+                                val accuracy = if (totalChecks > 0) ((correctChecks * 100f) / totalChecks).roundToInt().coerceIn(20, 100) else 100
+                                onComplete(accuracy)
+                                isLessonFinished = true
+                            } else {
+                                currentIndex++
+                            }
+                            return@PengoButton
+                        }
                         totalChecks++
                         val isCorrect = when (currentExercise.type) {
                             ExerciseType.MULTIPLE_CHOICE, ExerciseType.LISTENING, ExerciseType.MUSIC_NOTE ->
@@ -428,13 +454,20 @@ fun LessonScreen(
                                 chosenWords.map { it.second } == currentExercise.correctWordSequence
                             ExerciseType.CHESS_PUZZLE ->
                                 selectedChessCell == (currentExercise.chessTargetRow to currentExercise.chessTargetCol)
-                            ExerciseType.MATCH_PAIRS -> true
+                            ExerciseType.MATCH_PAIRS, ExerciseType.LEARN_CARD -> true
                         }
                         if (isCorrect) {
                             correctChecks++
-                            audio.playCorrect()
+                            comboStreak++
+                            if (comboStreak >= 2) {
+                                audio.playComboUp(comboStreak)
+                                miniConfetti++
+                            } else {
+                                audio.playCorrect()
+                            }
                             answerState = AnswerState.CORRECT
                         } else {
+                            comboStreak = 0
                             audio.playWrong()
                             answerState = AnswerState.WRONG
                             // Re-queue for mastery (unlimited retries!)
@@ -443,8 +476,8 @@ fun LessonScreen(
                     },
                     enabled = canCheck,
                     shimmer = canCheck,
-                    containerColor = PengoGreen,
-                    lipColor = PengoGreenLip,
+                    containerColor = if (isLearn) PengoBlue else PengoGreen,
+                    lipColor = if (isLearn) PengoBlueLip else PengoGreenLip,
                     tag = "lesson_check_button",
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -481,7 +514,9 @@ fun LessonScreen(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isCorrect) "Awesome! Spot on!" else "Keep going — unlimited tries!",
+                            text = if (isCorrect) {
+                                if (comboStreak >= 2) "🔥 $comboStreak in a row! Amazing!" else "Awesome! Spot on!"
+                            } else "Keep going — unlimited tries!",
                             color = if (isCorrect) PengoGreen else PengoRed,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold
@@ -527,6 +562,163 @@ fun LessonScreen(
                     contentColor = if (isCorrect) PengoBg else Color.White,
                     tag = "lesson_continue_button",
                     modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LearnCardBody(
+    ex: Exercise,
+    audio: PengoAudioEngine,
+    avatarHat: String
+) {
+    val popScale = remember(ex.id) { Animatable(0.86f) }
+    LaunchedEffect(ex.id) {
+        popScale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = popScale.value
+                scaleY = popScale.value
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            AnimatedPenguinCanvas(size = 86.dp, mood = PenguinMood.EXCITED, hat = avatarHat, celebrating = true)
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(PengoBlueBgTint)
+                    .border(2.dp, PengoBlue, RoundedCornerShape(16.dp))
+                    .padding(14.dp)
+            ) {
+                Text(
+                    "Study this first! No guessing — tap Listen as many times as you want.",
+                    color = PengoTextPrimary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        // Big Hero Flashcard
+        PengoCard(
+            containerColor = PengoSurface,
+            borderColor = PengoBlue,
+            lipDepth = 4.dp,
+            onClick = {
+                if (ex.speakText.isNotEmpty()) audio.speak(ex.speakText, ex.speakLocale, slow = false)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(PengoBlue.copy(alpha = 0.2f))
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                ) {
+                    Text("NEW WORD", color = PengoBlue, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                }
+
+                Text(
+                    text = ex.targetText,
+                    color = PengoTextPrimary,
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center
+                )
+
+                if (ex.romaji.isNotEmpty()) {
+                    Text(
+                        text = ex.romaji,
+                        color = PengoBlue,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                Spacer(Modifier.height(4.dp))
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(PengoGreen.copy(alpha = 0.16f))
+                        .border(2.dp, PengoGreen, RoundedCornerShape(14.dp))
+                        .padding(vertical = 14.dp, horizontal = 16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "= ${ex.correctAnswer}",
+                        color = PengoGreen,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                if (ex.hint.isNotEmpty()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "💡 ${ex.hint}",
+                        color = PengoTextSecondary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 18.sp
+                    )
+                }
+            }
+        }
+
+        // Audio buttons
+        if (ex.speakText.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PengoButton(
+                    text = "LISTEN",
+                    onClick = { audio.speak(ex.speakText, ex.speakLocale, slow = false) },
+                    containerColor = PengoBlue,
+                    lipColor = PengoBlueLip,
+                    height = 50.dp,
+                    modifier = Modifier.weight(1f),
+                    leadingContent = {
+                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = PengoBg, modifier = Modifier.size(22.dp))
+                    }
+                )
+                PengoButton(
+                    text = "SLOW",
+                    onClick = { audio.speak(ex.speakText, ex.speakLocale, slow = true) },
+                    containerColor = PengoSurface,
+                    lipColor = PengoBorder,
+                    borderColor = PengoBlue,
+                    contentColor = PengoBlue,
+                    height = 50.dp,
+                    modifier = Modifier.width(124.dp),
+                    leadingContent = {
+                        Icon(Icons.Rounded.SlowMotionVideo, contentDescription = null, tint = PengoBlue, modifier = Modifier.size(22.dp))
+                    }
                 )
             }
         }

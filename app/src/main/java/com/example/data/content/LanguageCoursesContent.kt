@@ -52,7 +52,8 @@ object LanguageCoursesContent {
                             PathNodeData(
                                 0, "Café Essentials", PathNodeType.STAR,
                                 listOf(
-                                    Exercise("es_1", ExerciseType.MULTIPLE_CHOICE, "NEW WORD", "How do you say \"coffee\"?", "coffee", speakText = "café", speakLocale = es, options = listOf("café", "agua", "pan", "té"), correctAnswer = "café"),
+                                    Exercise("es_learn1", ExerciseType.LEARN_CARD, "LEARN FIRST • SPANISH", "Meet café words!", "café / agua", "kah-FEH / AH-gwah", speakText = "café y agua", speakLocale = es, correctAnswer = "Coffee / Water", hint = "Un café = a coffee. Agua = water. Por favor = please!"),
+                                    Exercise("es_1", ExerciseType.MULTIPLE_CHOICE, "QUICK CHECK", "How do you say \"coffee\"?", "coffee", speakText = "café", speakLocale = es, options = listOf("café", "agua", "pan", "té"), correctAnswer = "café"),
                                     Exercise("es_2", ExerciseType.WORD_BANK, "TRANSLATE THIS", "Translate to English", "Un café y agua, por favor.", "oon kah-FEH ee AH-gwah, por fah-BOR", speakText = "Un café y agua, por favor", speakLocale = es, wordBankWords = listOf("A", "coffee", "and", "water,", "please.", "milk", "bread"), correctWordSequence = listOf("A", "coffee", "and", "water,", "please.")),
                                     Exercise("es_3", ExerciseType.LISTENING, "LISTEN & SELECT", "Tap what you hear", "Buenos días", "BWEH-nohs DEE-ahs", speakText = "Buenos días", speakLocale = es, options = listOf("Good morning", "Good night", "Excuse me", "Goodbye"), correctAnswer = "Good morning"),
                                     Exercise("es_4", ExerciseType.MATCH_PAIRS, "MATCH PAIRS", "Match the Spanish pairs", speakLocale = es, pairs = listOf(
@@ -67,14 +68,16 @@ object LanguageCoursesContent {
                             PathNodeData(
                                 1, "Say Hello", PathNodeType.AUDIO,
                                 listOf(
+                                    Exercise("es_learn2", ExerciseType.LEARN_CARD, "LEARN FIRST • SPANISH", "Say hello & thanks!", "gracias", "GRAH-syahs", speakText = "gracias", speakLocale = es, correctAnswer = "Thank you", hint = "Hola = hello, ¿cómo estás? = how are you?, gracias = thank you!"),
                                     Exercise("es_5", ExerciseType.WORD_BANK, "BUILD IN SPANISH", "Say \"Hello, how are you?\"", "Hello, how are you?", speakText = "Hola, cómo estás", speakLocale = es, wordBankWords = listOf("Hola,", "¿cómo", "estás?", "gracias", "agua"), correctWordSequence = listOf("Hola,", "¿cómo", "estás?")),
-                                    Exercise("es_6", ExerciseType.MULTIPLE_CHOICE, "POLITE PHRASES", "What does \"gracias\" mean?", "gracias", speakText = "gracias", speakLocale = es, options = listOf("Thank you", "Please", "Sorry", "Hello"), correctAnswer = "Thank you")
+                                    Exercise("es_6", ExerciseType.MULTIPLE_CHOICE, "QUICK CHECK", "What does \"gracias\" mean?", "gracias", speakText = "gracias", speakLocale = es, options = listOf("Thank you", "Please", "Sorry", "Hello"), correctAnswer = "Thank you")
                                 ), xpReward = 15
                             ),
                             PathNodeData(2, "Treasure Chest", PathNodeType.CHEST, emptyList(), rewardGems = 40, xpReward = 10),
                             PathNodeData(
                                 3, "Unit 1 Trophy", PathNodeType.TROPHY,
                                 listOf(
+                                    Exercise("es_learn3", ExerciseType.LEARN_CARD, "LEARN FIRST • SPANISH", "Quick refresher", "pan", "pahn", speakText = "pan", speakLocale = es, correctAnswer = "Bread", hint = "pan = bread! Muchas gracias = thank you very much."),
                                     Exercise("es_7", ExerciseType.MULTIPLE_CHOICE, "REVIEW", "How do you say \"bread\"?", "bread", speakText = "pan", speakLocale = es, options = listOf("pan", "té", "hola", "uno"), correctAnswer = "pan"),
                                     Exercise("es_8", ExerciseType.LISTENING, "REVIEW", "Tap what you hear", "Muchas gracias", speakText = "Muchas gracias", speakLocale = es, options = listOf("Thank you very much", "See you soon", "Good morning", "One coffee"), correctAnswer = "Thank you very much")
                                 ), xpReward = 25
@@ -120,7 +123,8 @@ object LanguageCoursesContent {
                             PathNodeData(
                                 0, "Bonjour!", PathNodeType.STAR,
                                 listOf(
-                                    Exercise("fr_1", ExerciseType.MULTIPLE_CHOICE, "NEW WORD", "How do you say \"thank you\"?", "thank you", speakText = "merci", speakLocale = fr, options = listOf("merci", "bonjour", "pain", "chat"), correctAnswer = "merci"),
+                                    Exercise("fr_learn1", ExerciseType.LEARN_CARD, "LEARN FIRST • FRENCH", "Meet polite French words", "merci", "mehr-SEE", speakText = "merci", speakLocale = fr, correctAnswer = "Thank you", hint = "merci = thank you! Sounds like 'mercy' without the hard ending."),
+                                    Exercise("fr_1", ExerciseType.MULTIPLE_CHOICE, "QUICK CHECK", "How do you say \"thank you\"?", "thank you", speakText = "merci", speakLocale = fr, options = listOf("merci", "bonjour", "pain", "chat"), correctAnswer = "merci"),
                                     Exercise("fr_2", ExerciseType.WORD_BANK, "TRANSLATE THIS", "Translate into English", "Un café et un croissant", "uhn kah-FEH eh uhn krwah-SAHN", speakText = "Un café et un croissant", speakLocale = fr, wordBankWords = listOf("A", "coffee", "and", "a", "croissant", "tea", "cat"), correctWordSequence = listOf("A", "coffee", "and", "a", "croissant")),
                                     Exercise("fr_3", ExerciseType.MATCH_PAIRS, "MATCH PAIRS", "Match French words", speakLocale = fr, pairs = listOf(
                                         MatchPair("bonjour", "hello", "bonjour"),
@@ -134,8 +138,9 @@ object LanguageCoursesContent {
                             PathNodeData(
                                 1, "At the Café", PathNodeType.BOOK,
                                 listOf(
+                                    Exercise("fr_learn2", ExerciseType.LEARN_CARD, "LEARN FIRST • FRENCH", "Yes & Please", "oui / s'il vous plaît", "wee / seel voo PLEH", speakText = "oui, s'il vous plaît", speakLocale = fr, correctAnswer = "Yes / Please", hint = "oui = yes (pronounced 'wee'!). s'il vous plaît = please."),
                                     Exercise("fr_4", ExerciseType.LISTENING, "LISTEN & SELECT", "Tap what you hear", "S'il vous plaît", speakText = "S'il vous plaît", speakLocale = fr, options = listOf("Please", "Good night", "Yes", "Goodbye"), correctAnswer = "Please"),
-                                    Exercise("fr_5", ExerciseType.MULTIPLE_CHOICE, "BASICS", "What does \"oui\" mean?", "oui", speakText = "oui", speakLocale = fr, options = listOf("Yes", "No", "Maybe", "Water"), correctAnswer = "Yes")
+                                    Exercise("fr_5", ExerciseType.MULTIPLE_CHOICE, "QUICK CHECK", "What does \"oui\" mean?", "oui", speakText = "oui", speakLocale = fr, options = listOf("Yes", "No", "Maybe", "Water"), correctAnswer = "Yes")
                                 ), xpReward = 15
                             ),
                             PathNodeData(2, "Treasure Chest", PathNodeType.CHEST, emptyList(), rewardGems = 40, xpReward = 10)

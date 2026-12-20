@@ -60,25 +60,38 @@ object CourseCatalog {
 
     val directoryGroups: List<CourseDirectoryGroup> by lazy {
         val subjects = listOf(
-            "math", "music", "chess", "python", "geography", "astronomy", "biology", "history", "logic"
+            "math", "music", "chess", "python", "ai_basics", "web_dev", "cybersecurity", "linux_cli",
+            "geography", "astronomy", "biology", "history", "logic"
         )
         val popular = listOf("japanese", "spanish", "french", "german", "italian", "portuguese", "korean", "chinese", "arabic", "hindi")
-        val asianIds = listOf("cantonese", "urdu", "bengali", "tamil", "telugu", "marathi", "punjabi", "vietnamese", "thai", "indonesian", "malay", "tagalog")
-        val europeanIds = listOf("russian", "turkish", "dutch", "swedish", "norwegian", "danish", "finnish", "polish", "czech", "greek", "ukrainian", "romanian", "hungarian", "irish", "icelandic", "catalan")
-        val worldIds = listOf("swahili", "hebrew", "persian", "welsh", "scottish_gaelic", "latin", "esperanto")
+        val asianIds = listOf(
+            "cantonese", "urdu", "bengali", "tamil", "telugu", "marathi", "punjabi",
+            "vietnamese", "thai", "indonesian", "malay", "tagalog",
+            "kazakh", "uzbek", "nepali", "sinhala", "khmer"
+        )
+        val europeanIds = listOf(
+            "russian", "turkish", "dutch", "swedish", "norwegian", "danish", "finnish",
+            "polish", "czech", "greek", "ukrainian", "romanian", "hungarian", "irish",
+            "icelandic", "catalan", "georgian", "armenian", "basque", "serbian", "croatian",
+            "slovak", "estonian", "maltese"
+        )
+        val worldIds = listOf(
+            "swahili", "hebrew", "persian", "welsh", "scottish_gaelic", "latin", "esperanto",
+            "amharic", "yoruba", "zulu"
+        )
 
         fun toItems(ids: List<String>) = ids.mapNotNull { byIdMap[it] }.map { c ->
             CourseDirectoryItem(
                 label = "${c.name}  •  ${totalStageCount(c)} stages",
                 flagCode = c.flagCode,
                 mappedCourseId = c.id,
-                badge = "FREE"
+                badge = if (c.id in setOf("python", "ai_basics", "web_dev", "cybersecurity", "linux_cli")) "RIVAL BOT" else if (c.id == "chess") "BOTS!" else "FREE"
             )
         }
 
         listOf(
             CourseDirectoryGroup("Popular Languages (${popular.size})", toItems(popular)),
-            CourseDirectoryGroup("Subjects & Skills (${subjects.size})", toItems(subjects)),
+            CourseDirectoryGroup("Tech, Chess & Skills (${subjects.size})", toItems(subjects)),
             CourseDirectoryGroup("Asian Languages (${asianIds.size})", toItems(asianIds)),
             CourseDirectoryGroup("European Languages (${europeanIds.size})", toItems(europeanIds)),
             CourseDirectoryGroup("World & Classic Languages (${worldIds.size})", toItems(worldIds))

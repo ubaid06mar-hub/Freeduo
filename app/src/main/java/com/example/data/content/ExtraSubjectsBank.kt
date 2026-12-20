@@ -280,8 +280,196 @@ object ExtraSubjectsBank {
         )
     )
 
+    val aiBasicsCourse: CourseData = CourseGenerator.buildQuizSubjectCourse(
+        id = "ai_basics",
+        name = "AI & LLMs",
+        subtitle = "Tokens, Prompts & Rival CHAD.GPT",
+        flagCode = "AI",
+        accentColor = Color(0xFFFF4B4B),
+        topics = listOf(
+            "LLM Fundamentals" to listOf(
+                Triple("What do LLMs actually predict?", "Next token", listOf("Exact truth", "Human feelings", "Magic spells")),
+                Triple("When an AI invents fake facts it is:", "Hallucinating", listOf("Compiling", "Upgrading", "Vibing")),
+                Triple("Text pieces read by an AI are called:", "Tokens", listOf("Pixels", "Bytes only", "Prompts")),
+                Triple("Numeric vectors for meaning are:", "Embeddings", listOf("Hashtags", "JPEGs", "Comments"))
+            ),
+            "Prompting Right" to listOf(
+                Triple("Best way to reduce AI mistakes?", "Give clear context & verify", listOf("Type ALL CAPS", "Say 'trust me bro'", "Never read output")),
+                Triple("Adding examples inside a prompt is:", "Few-shot prompting", listOf("Zero-bugs", "Overclocking", "Copy-paste")),
+                Triple("Before shipping AI-written code:", "Run tests & review it", listOf("Push straight to prod", "Delete Git", "Blame intern")),
+                Triple("Setting temperature to 0.0 makes:", "More deterministic output", listOf("Laptop colder", "AI smarter", "Faster Wi-Fi"))
+            ),
+            "RAG & Data" to listOf(
+                Triple("RAG stands for:", "Retrieval-Augmented Generation", listOf("Random AI Guess", "Really Awesome GPU", "Read All Google")),
+                Triple("Why use RAG instead of guessing?", "Ground answers in real docs", listOf("Looks cooler", "Avoids reading", "Skips testing")),
+                Triple("Splitting training & test sets stops:", "Data leakage / overfitting", listOf("Fast builds", "Clean UI", "Good scores")),
+                Triple("High accuracy on train, bad on test:", "Overfitting", listOf("AGI achieved", "GPU bug", "Perfect model"))
+            ),
+            "AI Safety" to listOf(
+                Triple("Never paste into a public chatbot:", "API keys & passwords", listOf("Poetry", "Recipes", "Math problems")),
+                Triple("Prompt injection attacks try to:", "Override system instructions", listOf("Download RAM", "Add emojis", "Fix typos")),
+                Triple("Why measure bias in datasets?", "Prevent unfair predictions", listOf("Increase bill", "Slow down app", "Skip docs")),
+                Triple("Best use of AI for learning:", "Explain concepts & practice", listOf("Copy every answer blindly", "Stop thinking", "Skip fundamentals"))
+            ),
+            "Classic ML" to listOf(
+                Triple("Learning with labeled answers is:", "Supervised learning", listOf("Free-style learning", "Guesswork", "Manual mode")),
+                Triple("Grouping unlabeled data is:", "Clustering", listOf("Deleting", "Printing", "Sorting ABC")),
+                Triple("Algorithm finding shortest path:", "A* / Dijkstra", listOf("Ask ChatGPT", "Random walk", "Bubble print")),
+                Triple("Simple linear model equation:", "y = mx + b", listOf("import agi", "while True:", "SELECT *"))
+            ),
+            "Agents & Tools" to listOf(
+                Triple("What lets an LLM query live data?", "Tool / Function calling", listOf("Bigger font", "Dark mode", "More exclamation marks")),
+                Triple("Structured output format for APIs:", "JSON schema", listOf("Vibes only", "Sticky note", "Voice memo")),
+                Triple("Eval suites measure:", "Model quality systematically", listOf("Laptop stickers", "Twitter hype", "RAM color")),
+                Triple("Smallest reliable fix for a typo:", "Edit the line yourself", listOf("Train a 70B model", "Ask 5 AIs", "Rewrite app"))
+            )
+        )
+    )
+
+    val webDevCourse: CourseData = CourseGenerator.buildQuizSubjectCourse(
+        id = "web_dev",
+        name = "Web Dev",
+        subtitle = "HTML, CSS, JS & Modern UI",
+        flagCode = "WEB",
+        accentColor = Color(0xFFFF9600),
+        topics = listOf(
+            "HTML Basics" to listOf(
+                Triple("Semantic tag for main navigation?", "<nav>", listOf("<div>", "<bold>", "<go>")),
+                Triple("Attribute for image accessibility?", "alt", listOf("title2", "desc", "src2")),
+                Triple("Tag for the biggest heading?", "<h1>", listOf("<head>", "<big>", "<top>")),
+                Triple("Element for clicking to a URL?", "<a href>", listOf("<link-btn>", "<url>", "<jump>"))
+            ),
+            "CSS Layouts" to listOf(
+                Triple("Modern 1D layout system?", "Flexbox", listOf("Tables", "Spacer GIFs", "Floats only")),
+                Triple("Modern 2D grid layout system?", "CSS Grid", listOf("<br><br>", "Margin: 999px", "Frames")),
+                Triple("Center item inside Flex container:", "justify/align-items: center", listOf("Ask ChatGPT 10x", "position: chaotic", "tab tab tab")),
+                Triple("Media queries enable:", "Responsive screen sizes", listOf("Free RAM", "Faster SQL", "Dark passwords"))
+            ),
+            "JavaScript" to listOf(
+                Triple("Strict equality operator in JS?", "===", listOf("=", "==", "eq")),
+                Triple("Declare a block-scoped constant?", "const", listOf("var", "def", "fixed")),
+                Triple("Parse JSON string into object?", "JSON.parse()", listOf("eval()", "JSON.read()", "parse.json()")),
+                Triple("Non-blocking async result object?", "Promise", listOf("WaitBox", "Sleep()", "ThreadLock"))
+            ),
+            "APIs & HTTP" to listOf(
+                Triple("HTTP status for 'Not Found'?", "404", listOf("200", "500", "301")),
+                Triple("HTTP method to read data safely?", "GET", listOf("DELETE", "DROP", "PUSH")),
+                Triple("HTTP status for 'OK / Success'?", "200", listOf("403", "502", "401")),
+                Triple("Format most REST APIs return?", "JSON", listOf("BMP", "MP3", "PSD"))
+            ),
+            "Performance" to listOf(
+                Triple("Lazy loading images helps:", "Faster initial page load", listOf("Blur text", "Break SEO", "Use more RAM")),
+                Triple("Semantic HTML improves:", "Accessibility & SEO", listOf("Color contrast only", "Server CPU", "Battery drain")),
+                Triple("Minifying JS reduces:", "Bundle download size", listOf("Bug count to 0", "Font size", "Screen brightness")),
+                Triple("Debounce prevents:", "Too many rapid API calls", listOf("User typing", "CSS colors", "HTML tags"))
+            ),
+            "Browser Security" to listOf(
+                Triple("Never insert untrusted HTML via:", "innerHTML", listOf("textContent", "createTextNode", "Safe templates")),
+                Triple("Protocol that encrypts web traffic?", "HTTPS", listOf("HTTP", "FTP", "Telnet")),
+                Triple("CORS controls:", "Cross-origin requests", listOf("Font pairing", "Mouse speed", "Icon color")),
+                Triple("XSS attacks inject:", "Malicious scripts", listOf("Free Wi-Fi", "Big images", "Comments only"))
+            )
+        )
+    )
+
+    val cyberCourse: CourseData = CourseGenerator.buildQuizSubjectCourse(
+        id = "cybersecurity",
+        name = "Cybersecurity",
+        subtitle = "Defend Apps & Beat Hackers",
+        flagCode = "SEC",
+        accentColor = Color(0xFF00CD9C),
+        topics = listOf(
+            "Passwords & Auth" to listOf(
+                Triple("Best place to store passwords?", "Password manager", listOf("passwords.txt on Desktop", "Sticky note", "ChatGPT chat")),
+                Triple("2FA / MFA protects you by:", "Requiring a second factor", listOf("Making font bold", "Hiding Wi-Fi", "Typing slower")),
+                Triple("Should passwords be stored as:", "Salted hash (Argon2/bcrypt)", listOf("Plain text", "Base64", "Reversed string")),
+                Triple("Strongest password choice?", "Long unique passphrase", listOf("123456", "password", "yourbirthday"))
+            ),
+            "Phishing" to listOf(
+                Triple("Classic red flag in phishing email:", "Urgent threat + weird URL", listOf("Polite greeting", "Correct spelling", "Plain logo")),
+                Triple("Before clicking a bank link:", "Check domain / go directly", listOf("Click immediately", "Forward to friends", "Reply password")),
+                Triple("Fake SMS scam is called:", "Smishing", listOf("Sprinting", "Caching", "Linting")),
+                Triple("Who should get your OTP code?", "Nobody else — ever!", listOf("Tech support DMs", "Random caller", "Pop-up window"))
+            ),
+            "Encryption" to listOf(
+                Triple("Turning readable data to secret code:", "Encryption", listOf("Zipping", "Renaming", "Screenshot")),
+                Triple("HTTPS relies on:", "TLS certificates", listOf("Bold text", "Incognito only", "Ad blockers")),
+                Triple("Is Base64 real encryption?", "No — just encoding!", listOf("Yes, unbreakable", "Only on Mac", "Only in Python")),
+                Triple("Symmetric vs Asymmetric uses:", "1 key vs public/private pair", listOf("0 keys vs 10 keys", "Same thing", "Wi-Fi vs USB"))
+            ),
+            "Network Defense" to listOf(
+                Triple("A firewall mainly:", "Filters allowed network traffic", listOf("Cools the CPU", "Speeds up games", "Deletes photos")),
+                Triple("VPN on public Wi-Fi does:", "Encrypts traffic in a tunnel", listOf("Makes you invincible", "Replaces antivirus", "Charges phone")),
+                Triple("Least privilege means:", "Only give needed permissions", listOf("Everyone is Admin", "No logins", "Share root key")),
+                Triple("Regular software updates fix:", "Known security vulnerabilities", listOf("Only wallpapers", "Wi-Fi names", "Screen cracks"))
+            ),
+            "App Security" to listOf(
+                Triple("Stop SQL injection with:", "Parameterized queries", listOf("String concatenation", "Deleting WHERE", "Bigger server")),
+                Triple("Where should API secrets live?", "Env vars / secret manager", listOf("Public GitHub README", "App source code", "Group chat")),
+                Triple("Logging user passwords is:", "A serious security bug", listOf("Helpful debugging", "Required by HTTP", "Best practice")),
+                Triple("Input validation checks:", "Untrusted data before use", listOf("Only dark mode", "Button colors", "Font names"))
+            ),
+            "Backups" to listOf(
+                Triple("The 3-2-1 backup rule helps beat:", "Ransomware & hardware loss", listOf("Slow CSS", "Bad prompts", "Low FPS")),
+                Triple("Best test for a backup:", "Practice restoring from it", listOf("Hope it works", "Never look at it", "Rename folder")),
+                Triple("Ransomware demands payment to:", "Decrypt locked files", listOf("Upgrade OS", "Fix Wi-Fi", "Add stickers")),
+                Triple("Zero-trust assumes:", "Always verify every request", listOf("Trust all LAN IPs", "Skip passwords", "No HTTPS"))
+            )
+        )
+    )
+
+    val linuxCourse: CourseData = CourseGenerator.buildQuizSubjectCourse(
+        id = "linux_cli",
+        name = "Linux & Git",
+        subtitle = "Terminal, Branches & DevOps",
+        flagCode = "CLI",
+        accentColor = Color(0xFF9C55CC),
+        topics = listOf(
+            "Terminal Basics" to listOf(
+                Triple("Show current directory path?", "pwd", listOf("whereami", "dir!", "show")),
+                Triple("List files in current folder?", "ls", listOf("listall", "open", "peek")),
+                Triple("Print text inside a file?", "cat file.txt", listOf("dog file.txt", "readit", "printfile")),
+                Triple("Create a new directory?", "mkdir notes", listOf("newfolder", "md!", "adddir"))
+            ),
+            "Safe Commands" to listOf(
+                Triple("Command that NEVER to run blindly:", "rm -rf /", listOf("ls -la", "pwd", "echo hi")),
+                Triple("Check running disk space?", "df -h", listOf("space?", "size.exe", "ask_ai")),
+                Triple("Search text inside files?", "grep", listOf("findtext()", "hunt", "seek")),
+                Triple("Read a command's manual page?", "man ls", listOf("helpme!", "google ls", "pray ls"))
+            ),
+            "Git Essentials" to listOf(
+                Triple("Check modified/staged files?", "git status", listOf("git look", "git check?", "git list")),
+                Triple("Save staged changes permanently:", "git commit -m \"msg\"", listOf("git save", "git finish", "git done")),
+                Triple("Upload commits to GitHub:", "git push", listOf("git upload", "git send", "git copy")),
+                Triple("Download latest remote changes:", "git pull", listOf("git grab", "git sync!", "git load"))
+            ),
+            "Branches" to listOf(
+                Triple("Why use feature branches?", "Isolate work without breaking main", listOf("Use more disk", "Avoid commits", "Confuse team")),
+                Triple("Create & switch to new branch:", "git checkout -b feat", listOf("git new feat", "git fork feat", "git copy main")),
+                Triple("Combine a branch into main:", "git merge", listOf("git glue", "git mash", "git paste")),
+                Triple("Ignore secret .env files with:", ".gitignore", listOf(".hideenv", "README.md", "notes.txt"))
+            ),
+            "Permissions" to listOf(
+                Triple("Change file permissions command?", "chmod", listOf("chkey", "lockit", "perm")),
+                Triple("Run command as superuser?", "sudo", listOf("please", "admin!", "super")),
+                Triple("Dangerous open-to-all permission:", "chmod 777", listOf("chmod 600", "chmod 644", "ls -l")),
+                Triple("View hidden dotfiles in ls:", "ls -a", listOf("ls -h", "ls -big", "ls --secret"))
+            ),
+            "Pipes & Flow" to listOf(
+                Triple("Send output of cmd1 into cmd2:", "| (pipe)", listOf("->", "&&!", "~~")),
+                Triple("Save stdout overwriting a file:", ">", listOf("<<", "::", "==")),
+                Triple("Run cmd2 only if cmd1 succeeds:", "&&", listOf("||", ";?", "=>")),
+                Triple("Exit stuck terminal process:", "Ctrl + C", listOf("Alt + Cry", "Unplug PC", "Mash space"))
+            )
+        )
+    )
+
     val courses: List<CourseData> = listOf(
         pythonCourse,
+        aiBasicsCourse,
+        webDevCourse,
+        cyberCourse,
+        linuxCourse,
         geographyCourse,
         astronomyCourse,
         biologyCourse,

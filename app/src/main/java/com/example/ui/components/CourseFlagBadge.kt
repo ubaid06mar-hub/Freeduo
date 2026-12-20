@@ -53,6 +53,10 @@ fun CourseFlagBadge(
         "MUSIC" -> PengoQuestPurple
         "CHESS" -> PengoEmerald
         "CODE" -> Color(0xFF0E74B8)
+        "AI" -> Color(0xFFD93025)
+        "WEB" -> Color(0xFFD97706)
+        "SEC" -> Color(0xFF059669)
+        "CLI" -> Color(0xFF7C3AED)
         "GEO" -> PengoEmerald
         "SPACE" -> Color(0xFF6A3CC7)
         "BIO" -> PengoGreen
@@ -60,6 +64,21 @@ fun CourseFlagBadge(
         "LOGIC" -> Color(0xFFD958AA)
         "EO" -> PengoGreen
         "LA" -> PengoOrange
+        "KZ" -> Color(0xFF00AFCA)
+        "UZ" -> Color(0xFF1EB53A)
+        "GE" -> Color(0xFFE53935)
+        "AM" -> Color(0xFFF2A800)
+        "NP" -> Color(0xFFDC143C)
+        "LK" -> Color(0xFF8D153A)
+        "KH" -> Color(0xFF032EA1)
+        "ET" -> Color(0xFF078930)
+        "NG" -> Color(0xFF008751)
+        "ZA" -> Color(0xFF007749)
+        "RS" -> Color(0xFFC6363C)
+        "HR" -> Color(0xFFD32F2F)
+        "SK" -> Color(0xFF0B4EA2)
+        "EE" -> Color(0xFF0072CE)
+        "MT" -> Color(0xFFCF142B)
         else -> Color.White
     }
 
@@ -77,11 +96,17 @@ fun CourseFlagBadge(
             "MUSIC" -> Icon(Icons.Rounded.MusicNote, contentDescription = "Music", tint = Color.White, modifier = Modifier.height(height * 0.72f))
             "CHESS" -> Icon(Icons.Rounded.Castle, contentDescription = "Chess", tint = Color.White, modifier = Modifier.height(height * 0.72f))
             "CODE" -> Icon(Icons.Rounded.Code, contentDescription = "Coding", tint = Color.White, modifier = Modifier.height(height * 0.72f))
+            "AI" -> Text("AI", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+            "WEB" -> Text("<>", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+            "SEC" -> Text("🛡", color = Color.White, fontSize = 12.sp)
+            "CLI" -> Text(">_", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
             "GEO" -> Icon(Icons.Rounded.Public, contentDescription = "Geography", tint = Color.White, modifier = Modifier.height(height * 0.72f))
             "SPACE" -> Icon(Icons.Rounded.RocketLaunch, contentDescription = "Astronomy", tint = Color.White, modifier = Modifier.height(height * 0.72f))
             "BIO" -> Icon(Icons.Rounded.Biotech, contentDescription = "Biology", tint = Color.White, modifier = Modifier.height(height * 0.72f))
             "HIST" -> Icon(Icons.Rounded.HistoryEdu, contentDescription = "History", tint = Color.White, modifier = Modifier.height(height * 0.72f))
             "LOGIC" -> Icon(Icons.Rounded.Psychology, contentDescription = "Logic", tint = Color.White, modifier = Modifier.height(height * 0.72f))
+            "KZ", "UZ", "GE", "AM", "NP", "LK", "KH", "ET", "NG", "ZA", "RS", "HR", "SK", "EE", "MT" ->
+                Text(flagCode, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
             "JP" -> Canvas(Modifier.matchParentSize()) {
                 drawRect(Color(0xFFFDFDFD))
                 drawCircle(Color(0xFFE63946), radius = size.minDimension * 0.28f, center = center)
