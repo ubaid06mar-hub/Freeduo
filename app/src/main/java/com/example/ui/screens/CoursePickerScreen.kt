@@ -88,7 +88,7 @@ fun CoursePickerScreen(
             val matchesFilter = when (selectedFilter) {
                 "All" -> true
                 "Popular" -> group.title.startsWith("Popular")
-                "Subjects" -> group.title.startsWith("Subjects")
+                "Subjects" -> group.title.startsWith("Tech") || group.title.startsWith("Subjects")
                 "Asian" -> group.title.startsWith("Asian")
                 "European" -> group.title.startsWith("European")
                 "World" -> group.title.startsWith("World")

@@ -6,48 +6,18 @@ import com.example.data.model.CourseDirectoryGroup
 import com.example.data.model.CourseDirectoryItem
 
 object CourseCatalog {
-    private val spanishExpanded: CourseData = CourseGenerator.expandCourseTo36Stages(
-        base = LanguageCoursesContent.spanishCourse,
-        extraUnitTitles = listOf("Travel & Hotels", "Family & Friends", "Daily Routines", "Shopping & Markets", "Past & Future"),
-        exercisePool = LanguageCoursesContent.spanishCourse.sections.flatMap { s -> s.units.flatMap { u -> u.nodes.flatMap { it.exercises } } }
-    )
-
-    private val frenchExpanded: CourseData = CourseGenerator.expandCourseTo36Stages(
-        base = LanguageCoursesContent.frenchCourse,
-        extraUnitTitles = listOf("Parisian Streets", "Food & Bistro", "Daily Life", "Friends & Plans", "Fluent Stories"),
-        exercisePool = LanguageCoursesContent.frenchCourse.sections.flatMap { s -> s.units.flatMap { u -> u.nodes.flatMap { it.exercises } } }
-    )
-
-    private val mathExpanded: CourseData = CourseGenerator.expandCourseTo36Stages(
-        base = NewCoursesContent.mathCourse,
-        extraUnitTitles = listOf("Fractions Lab", "Decimals & Ratios", "Mental Multiplication", "Algebra Sprints", "Geometry & Logic"),
-        exercisePool = NewCoursesContent.mathCourse.sections.flatMap { s -> s.units.flatMap { u -> u.nodes.flatMap { it.exercises } } }
-    )
-
-    private val musicExpanded: CourseData = CourseGenerator.expandCourseTo36Stages(
-        base = NewCoursesContent.musicCourse,
-        extraUnitTitles = listOf("Major & Minor", "Melody Direction", "Intervals & Chords", "Rhythm Sense", "Composer Ear"),
-        exercisePool = NewCoursesContent.musicCourse.sections.flatMap { s -> s.units.flatMap { u -> u.nodes.flatMap { it.exercises } } }
-    )
-
-    private val chessExpanded: CourseData = CourseGenerator.expandCourseTo36Stages(
-        base = NewCoursesContent.chessCourse,
-        extraUnitTitles = listOf("Rook Tactics", "Queen Forks", "Piece Values", "Endgame Mates", "Grandmaster Drill"),
-        exercisePool = NewCoursesContent.chessCourse.sections.flatMap { s -> s.units.flatMap { u -> u.nodes.flatMap { it.exercises } } }
-    )
-
-    /** 54 total real, offline, 36–54 stage courses! */
+    /** Every course contains ONLY genuine, non-repeating unique stages (zero fake padding!). */
     val allCourses: List<CourseData> = buildList {
-        // Core 6
+        // Core 6 handcrafted courses
         add(JapaneseContent.course)
-        add(spanishExpanded)
-        add(frenchExpanded)
-        add(mathExpanded)
-        add(musicExpanded)
-        add(chessExpanded)
-        // 6 Extra Subjects (Coding, Geography, Astronomy, Biology, History, Logic)
+        add(LanguageCoursesContent.spanishCourse)
+        add(LanguageCoursesContent.frenchCourse)
+        add(NewCoursesContent.mathCourse)
+        add(NewCoursesContent.musicCourse)
+        add(NewCoursesContent.chessCourse)
+        // 10 Tech & Subject Courses
         addAll(ExtraSubjectsBank.courses)
-        // 42 World Languages
+        // World Languages
         addAll(WorldLanguagesBank.courses)
     }
 
@@ -82,7 +52,7 @@ object CourseCatalog {
 
         fun toItems(ids: List<String>) = ids.mapNotNull { byIdMap[it] }.map { c ->
             CourseDirectoryItem(
-                label = "${c.name}  •  ${totalStageCount(c)} stages",
+                label = "${c.name}  •  ${totalStageCount(c)} unique stages",
                 flagCode = c.flagCode,
                 mappedCourseId = c.id,
                 badge = if (c.id == "chess") "CHESS BOTS" else "FREE"
@@ -104,10 +74,10 @@ object CourseCatalog {
         CosmeticItem("hat_beanie", "Snow Beanie", "Cozy winter knit beanie", "hat", "beanie", priceGems = 0),
         CosmeticItem("hat_crown", "Gold Crown", "Free legendary penguin crown", "hat", "crown", priceGems = 0),
         CosmeticItem("hat_scarf", "Arctic Scarf", "Warm sky-blue scarf", "hat", "scarf", priceGems = 0),
-        CosmeticItem("col_sky", "Glacier Blue", "Vibrant arctic sky badge", "color", "#1CB0F6", priceGems = 0),
+        CosmeticItem("col_sky", "Glacier Blue", "Vibrant arctic sky badge", "color", "#25B4F7", priceGems = 0),
         CosmeticItem("col_green", "Aurora Green", "Neon bright aurora badge", "color", "#58CC02", priceGems = 0),
-        CosmeticItem("col_purple", "Twilight Purple", "Deep galaxy lavender", "color", "#A570E5", priceGems = 0),
-        CosmeticItem("col_gold", "Sunny Gold", "Radiant streak gold", "color", "#FFC800", priceGems = 0),
-        CosmeticItem("col_coral", "Berry Coral", "Playful bright coral", "color", "#FF4B4B", priceGems = 0)
+        CosmeticItem("col_purple", "Twilight Purple", "Deep galaxy lavender", "color", "#9F70E0", priceGems = 0),
+        CosmeticItem("col_gold", "Sunny Gold", "Radiant streak gold", "color", "#FFC928", priceGems = 0),
+        CosmeticItem("col_coral", "Berry Coral", "Playful bright coral", "color", "#FF5A5A", priceGems = 0)
     )
 }

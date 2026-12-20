@@ -4,15 +4,6 @@ import androidx.compose.ui.graphics.Color
 import com.example.data.model.CharacterItem
 import com.example.data.model.CourseData
 import com.example.data.model.CourseKind
-import com.example.data.model.Exercise
-import com.example.data.model.ExerciseType
-import com.example.data.model.GuidePhrase
-import com.example.data.model.MatchPair
-import com.example.data.model.PathNodeData
-import com.example.data.model.PathNodeType
-import com.example.data.model.PenguinMood
-import com.example.data.model.SectionData
-import com.example.data.model.UnitData
 import java.util.Locale
 
 object JapaneseContent {
@@ -157,628 +148,80 @@ object JapaneseContent {
         CharacterItem("kanji", "学", "gaku / mana", "study", "Daily", "Child under a bright roof.")
     )
 
-    private fun orderFoodExercises(): List<Exercise> = listOf(
-        Exercise(
-            id = "jp_u1_learn_mizu",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • JAPANESE",
-            prompt = "Meet a key word: Water",
-            targetText = "みず",
-            romaji = "mizu",
-            speakText = "みず",
-            speakLocale = jp,
-            correctAnswer = "Water",
-            hint = "みず (mizu) means water! Picture a misty blue river — mi-zu."
-        ),
-        Exercise(
-            id = "jp_u1_learn_ocha",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • JAPANESE",
-            prompt = "Meet a key word: Green Tea",
-            targetText = "おちゃ",
-            romaji = "ocha",
-            speakText = "おちゃ",
-            speakLocale = jp,
-            correctAnswer = "Green tea",
-            hint = "おちゃ (ocha) means green tea! The 'o' makes it polite — sounds like 'oh-cha!'"
-        ),
-        Exercise(
-            id = "jp_u1_learn_sushi",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • JAPANESE",
-            prompt = "Meet a food word: Sushi",
-            targetText = "すし",
-            romaji = "sushi",
-            speakText = "すし",
-            speakLocale = jp,
-            correctAnswer = "Sushi",
-            hint = "すし (sushi) means sushi! Add ください (kudasai) to say 'please'."
-        ),
-        Exercise(
-            id = "jp_u1_learn_gohan",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • JAPANESE",
-            prompt = "Meet a food word: Rice",
-            targetText = "ごはん",
-            romaji = "gohan",
-            speakText = "ごはん",
-            speakLocale = jp,
-            correctAnswer = "Rice / meal",
-            hint = "ごはん (gohan) means cooked rice or a meal."
-        ),
-        Exercise(
-            id = "jp_u1_learn_kudasai",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • JAPANESE",
-            prompt = "How to say 'please'",
-            targetText = "ください",
-            romaji = "kudasai",
-            speakText = "ください",
-            speakLocale = jp,
-            correctAnswer = "Please",
-            hint = "Add ください (kudasai) after any item to politely ask for it."
-        ),
-        Exercise(
-            id = "jp_u1_e1",
-            type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "QUICK CHECK",
-            prompt = "Now you know it! Which one means \"green tea\"?",
-            targetText = "green tea",
-            speakText = "おちゃ",
-            speakLocale = jp,
-            options = listOf("おちゃ (ocha)", "みず (mizu)", "すし (sushi)", "ごはん (gohan)"),
-            correctAnswer = "おちゃ (ocha)",
-            hint = "Ocha means green tea in Japanese."
-        ),
-        Exercise(
-            id = "jp_u1_e1b",
-            type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "QUICK CHECK",
-            prompt = "What does みず (mizu) mean?",
-            targetText = "みず",
-            romaji = "mizu",
-            speakText = "みず",
-            speakLocale = jp,
-            options = listOf("Water", "Green tea", "Sushi", "Rice"),
-            correctAnswer = "Water",
-            hint = "Remember the first card! みず (mizu) = Water."
-        ),
-        Exercise(
-            id = "jp_u1_e2",
-            type = ExerciseType.WORD_BANK,
-            tag = "TRANSLATE THIS",
-            prompt = "Translate this sentence (と = and)",
-            targetText = "みず と おちゃ、ください。",
-            romaji = "mizu to ocha, kudasai.",
-            speakText = "みずとおちゃ、ください",
-            speakLocale = jp,
-            wordBankWords = listOf("Water", "and", "green tea,", "please.", "sushi", "hello"),
-            correctWordSequence = listOf("Water", "and", "green tea,", "please.")
-        ),
-        Exercise(
-            id = "jp_u1_e3",
-            type = ExerciseType.LISTENING,
-            tag = "LISTEN & SELECT",
-            prompt = "Tap what you hear",
-            targetText = "すし と みず",
-            romaji = "sushi to mizu",
-            speakText = "すしとみず",
-            speakLocale = jp,
-            options = listOf("Sushi and water", "Green tea and rice", "Hello, please", "Excuse me"),
-            correctAnswer = "Sushi and water"
-        ),
-        Exercise(
-            id = "jp_u1_e4",
-            type = ExerciseType.MATCH_PAIRS,
-            tag = "MATCH PAIRS",
-            prompt = "Tap the matching pairs",
-            speakLocale = jp,
-            pairs = listOf(
-                MatchPair("みず", "water", "みず"),
-                MatchPair("おちゃ", "green tea", "おちゃ"),
-                MatchPair("すし", "sushi", "すし"),
-                MatchPair("ごはん", "rice", "ごはん"),
-                MatchPair("ください", "please", "ください")
-            )
-        ),
-        Exercise(
-            id = "jp_u1_e5",
-            type = ExerciseType.WORD_BANK,
-            tag = "BUILD IN JAPANESE",
-            prompt = "How do you say \"Sushi, please\"?",
-            targetText = "Sushi, please",
-            speakText = "すし、ください",
-            speakLocale = jp,
-            wordBankWords = listOf("すし", "ください", "みず", "おちゃ", "ありがとう"),
-            correctWordSequence = listOf("すし", "ください")
-        )
+    // 48 completely unique Japanese vocabulary items across 6 distinct progressive sections!
+    private val japaneseVocab: List<VocabItem> = listOf(
+        // Section 1: Food & Drinks
+        VocabItem("みず", "mizu", "Water", "Picture a misty cool river."),
+        VocabItem("おちゃ", "ocha", "Green tea", "The 'o' prefix makes tea sound polite."),
+        VocabItem("すし", "sushi", "Sushi"),
+        VocabItem("ごはん", "gohan", "Rice / meal", "Used for both cooked rice and meals in general."),
+        VocabItem("ラーメン", "raamen", "Ramen", "Written in Katakana."),
+        VocabItem("パン", "pan", "Bread", "Borrowed from Portuguese 'pão'."),
+        VocabItem("りんご", "ringo", "Apple"),
+        VocabItem("ください", "kudasai", "Please (give me)", "Add after any item to order politely."),
+
+        // Section 2: Greetings & Polite Phrases
+        VocabItem("こんにちは", "konnichiwa", "Hello", "Standard daytime greeting."),
+        VocabItem("おはようございます", "ohayou gozaimasu", "Good morning"),
+        VocabItem("こんばんは", "konbanwa", "Good evening"),
+        VocabItem("おやすみなさい", "oyasuminasai", "Good night"),
+        VocabItem("ありがとう", "arigatou", "Thank you"),
+        VocabItem("すみません", "sumimasen", "Excuse me", "Also used to apologize politely."),
+        VocabItem("はい", "hai", "Yes"),
+        VocabItem("いいえ", "iie", "No"),
+
+        // Section 3: Travel & Directions
+        VocabItem("えき", "eki", "Train station"),
+        VocabItem("くうこう", "kuukou", "Airport"),
+        VocabItem("ちかてつ", "chikatetsu", "Subway"),
+        VocabItem("ホテル", "hoteru", "Hotel"),
+        VocabItem("バス", "basu", "Bus"),
+        VocabItem("どこ", "doko", "Where"),
+        VocabItem("みぎ", "migi", "Right"),
+        VocabItem("ひだり", "hidari", "Left"),
+
+        // Section 4: Numbers & Money
+        VocabItem("いち", "ichi", "One (1)", "Kanji: 一"),
+        VocabItem("に", "ni", "Two (2)", "Kanji: 二"),
+        VocabItem("さん", "san", "Three (3)", "Kanji: 三"),
+        VocabItem("よん", "yon", "Four (4)", "Kanji: 四"),
+        VocabItem("ご", "go", "Five (5)", "Kanji: 五"),
+        VocabItem("じゅう", "juu", "Ten (10)", "Kanji: 十"),
+        VocabItem("えん", "en", "Yen", "Currency of Japan (¥)."),
+        VocabItem("いくら", "ikura", "How much?", "Ask 'Ikura desu ka?' when shopping."),
+
+        // Section 5: People & Family
+        VocabItem("かぞく", "kazoku", "Family"),
+        VocabItem("ともだち", "tomodachi", "Friend"),
+        VocabItem("せんせい", "sensei", "Teacher"),
+        VocabItem("がくせい", "gakusei", "Student"),
+        VocabItem("はは", "haha", "My mother"),
+        VocabItem("ちち", "chichi", "My father"),
+        VocabItem("ねこ", "neko", "Cat"),
+        VocabItem("いぬ", "inu", "Dog"),
+
+        // Section 6: Daily Verbs & Expressions
+        VocabItem("たべる", "taberu", "To eat"),
+        VocabItem("のむ", "nomu", "To drink"),
+        VocabItem("いく", "iku", "To go"),
+        VocabItem("よむ", "yomu", "To read"),
+        VocabItem("ねる", "neru", "To sleep"),
+        VocabItem("すき", "suki", "Like / favorite"),
+        VocabItem("だいじょうぶ", "daijoubu", "It's okay"),
+        VocabItem("おめでとう", "omedetou", "Congratulations")
     )
 
-    private fun greetingsExercises(): List<Exercise> = listOf(
-        Exercise(
-            id = "jp_u2_learn1",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • GREETINGS",
-            prompt = "Say hello in Japanese!",
-            targetText = "こんにちは",
-            romaji = "konnichiwa",
-            speakText = "こんにちは",
-            speakLocale = jp,
-            correctAnswer = "Hello / Good afternoon",
-            hint = "こんにちは (konnichiwa) is the classic daytime greeting — friendly and polite!"
-        ),
-        Exercise(
-            id = "jp_u2_learn2",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • POLITE",
-            prompt = "Say thank you in Japanese",
-            targetText = "ありがとう",
-            romaji = "arigatou",
-            speakText = "ありがとう",
-            speakLocale = jp,
-            correctAnswer = "Thank you",
-            hint = "ありがとう (arigatou) = Thank you."
-        ),
-        Exercise(
-            id = "jp_u2_learn_ohayou",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • POLITE",
-            prompt = "Say good morning politely",
-            targetText = "おはよう ございます",
-            romaji = "ohayou gozaimasu",
-            speakText = "おはようございます",
-            speakLocale = jp,
-            correctAnswer = "Good morning",
-            hint = "おはようございます (ohayou gozaimasu) = Good morning!"
-        ),
-        Exercise(
-            id = "jp_u2_learn_sumimasen",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • POLITE",
-            prompt = "Say excuse me / I'm sorry",
-            targetText = "すみません",
-            romaji = "sumimasen",
-            speakText = "すみません",
-            speakLocale = jp,
-            correctAnswer = "Excuse me",
-            hint = "すみません (sumimasen) politely gets someone's attention."
-        ),
-        Exercise(
-            id = "jp_u2_learn_hai_iie",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • BASICS",
-            prompt = "Yes and No in Japanese",
-            targetText = "はい / いいえ",
-            romaji = "hai (yes) • iie (no)",
-            speakText = "はい、いいえ",
-            speakLocale = jp,
-            correctAnswer = "Yes / No",
-            hint = "はい (hai) = yes. いいえ (iie) = no."
-        ),
-        Exercise(
-            id = "jp_u2_e1",
-            type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "QUICK CHECK",
-            prompt = "How do you say \"Hello\"?",
-            targetText = "Hello",
-            speakText = "こんにちは",
-            speakLocale = jp,
-            options = listOf("こんにちは (konnichiwa)", "さようなら (sayounara)", "みず (mizu)", "はい (hai)"),
-            correctAnswer = "こんにちは (konnichiwa)"
-        ),
-        Exercise(
-            id = "jp_u2_e2",
-            type = ExerciseType.LISTENING,
-            tag = "TAP WHAT YOU HEAR",
-            prompt = "Listen closely",
-            targetText = "ありがとう",
-            romaji = "arigatou",
-            speakText = "ありがとう",
-            speakLocale = jp,
-            options = listOf("Thank you", "Good night", "Excuse me", "Green tea"),
-            correctAnswer = "Thank you"
-        ),
-        Exercise(
-            id = "jp_u2_e3",
-            type = ExerciseType.WORD_BANK,
-            tag = "TRANSLATE THIS",
-            prompt = "Translate into English",
-            targetText = "おはよう ございます",
-            romaji = "ohayou gozaimasu",
-            speakText = "おはようございます",
-            speakLocale = jp,
-            wordBankWords = listOf("Good", "morning", "night", "please", "water"),
-            correctWordSequence = listOf("Good", "morning")
-        ),
-        Exercise(
-            id = "jp_u2_e4",
-            type = ExerciseType.MATCH_PAIRS,
-            tag = "MATCH PAIRS",
-            prompt = "Match the polite phrases",
-            speakLocale = jp,
-            pairs = listOf(
-                MatchPair("こんにちは", "hello", "こんにちは"),
-                MatchPair("ありがとう", "thank you", "ありがとう"),
-                MatchPair("すみません", "excuse me", "すみません"),
-                MatchPair("はい", "yes", "はい"),
-                MatchPair("いいえ", "no", "いいえ")
-            )
-        )
-    )
-
-    private fun travelExercises(): List<Exercise> = listOf(
-        Exercise(
-            id = "jp_u3_learn1",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • TRAVEL",
-            prompt = "Meet a key travel word",
-            targetText = "えき",
-            romaji = "eki",
-            speakText = "えき",
-            speakLocale = jp,
-            correctAnswer = "Train station",
-            hint = "えき (eki) means train station."
-        ),
-        Exercise(
-            id = "jp_u3_learn_doko",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • TRAVEL",
-            prompt = "How to ask 'Where?'",
-            targetText = "どこ",
-            romaji = "doko",
-            speakText = "どこ",
-            speakLocale = jp,
-            correctAnswer = "Where",
-            hint = "Add は どこ です か？ (wa doko desu ka?) after any place to ask where it is."
-        ),
-        Exercise(
-            id = "jp_u3_learn_kuukou",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • TRAVEL",
-            prompt = "Meet travel words: Airport & Subway",
-            targetText = "くうこう / ちかてつ",
-            romaji = "kuukou / chikatetsu",
-            speakText = "くうこう、ちかてつ",
-            speakLocale = jp,
-            correctAnswer = "Airport / Subway",
-            hint = "くうこう (kuukou) = airport. ちかてつ (chikatetsu) = subway."
-        ),
-        Exercise(
-            id = "jp_u3_learn_hotel",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • TRAVEL",
-            prompt = "Meet a Katakana word: Hotel",
-            targetText = "ホテル",
-            romaji = "hoteru",
-            speakText = "ホテル",
-            speakLocale = jp,
-            correctAnswer = "Hotel",
-            hint = "ホテル (hoteru) is written in Katakana and sounds like 'hotel'."
-        ),
-        Exercise(
-            id = "jp_u3_e1",
-            type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "QUICK CHECK",
-            prompt = "What does えき (eki) mean?",
-            targetText = "えき",
-            romaji = "eki",
-            speakText = "えき",
-            speakLocale = jp,
-            options = listOf("Train station", "Airport", "Restaurant", "Park"),
-            correctAnswer = "Train station"
-        ),
-        Exercise(
-            id = "jp_u3_e2",
-            type = ExerciseType.WORD_BANK,
-            tag = "TRANSLATE THIS",
-            prompt = "Translate this question",
-            targetText = "えき は どこ です か？",
-            romaji = "eki wa doko desu ka?",
-            speakText = "えきはどこですか",
-            speakLocale = jp,
-            wordBankWords = listOf("Where", "is", "the", "station?", "tea", "big"),
-            correctWordSequence = listOf("Where", "is", "the", "station?")
-        ),
-        Exercise(
-            id = "jp_u3_e3",
-            type = ExerciseType.MATCH_PAIRS,
-            tag = "MATCH PAIRS",
-            prompt = "Match travel words",
-            speakLocale = jp,
-            pairs = listOf(
-                MatchPair("えき", "station", "えき"),
-                MatchPair("くうこう", "airport", "くうこう"),
-                MatchPair("ちかてつ", "subway", "ちかてつ"),
-                MatchPair("ホテル", "hotel", "ホテル"),
-                MatchPair("どこ", "where", "どこ")
-            )
-        )
-    )
-
-    private fun numbersExercises(): List<Exercise> = listOf(
-        Exercise(
-            id = "jp_u4_learn1",
-            type = ExerciseType.LEARN_CARD,
-            tag = "LEARN FIRST • NUMBERS",
-            prompt = "Count with Pengo!",
-            targetText = "一・二・三・五・十",
-            romaji = "ichi (1) • ni (2) • san (3) • go (5) • juu (10)",
-            speakText = "いち、に、さん、ご、じゅう",
-            speakLocale = jp,
-            correctAnswer = "1, 2, 3, 5, 10",
-            hint = "一 = 1, 二 = 2, 三 = 3, 五 = 5 (go), 十 = 10 (juu)."
-        ),
-        Exercise(
-            id = "jp_u4_e1",
-            type = ExerciseType.MULTIPLE_CHOICE,
-            tag = "QUICK CHECK",
-            prompt = "What number is さん (san)?",
-            targetText = "三 / さん",
-            romaji = "san",
-            speakText = "さん",
-            speakLocale = jp,
-            options = listOf("3", "1", "2", "5"),
-            correctAnswer = "3"
-        ),
-        Exercise(
-            id = "jp_u4_e2",
-            type = ExerciseType.MATCH_PAIRS,
-            tag = "MATCH NUMBERS",
-            prompt = "Match the kanji & number",
-            speakLocale = jp,
-            pairs = listOf(
-                MatchPair("一", "1 (ichi)", "いち"),
-                MatchPair("二", "2 (ni)", "に"),
-                MatchPair("三", "3 (san)", "さん"),
-                MatchPair("五", "5 (go)", "ご"),
-                MatchPair("十", "10 (juu)", "じゅう")
-            )
-        ),
-        Exercise(
-            id = "jp_u4_e3",
-            type = ExerciseType.LISTENING,
-            tag = "LISTEN & SELECT",
-            prompt = "Tap the number you hear",
-            targetText = "じゅう",
-            romaji = "juu",
-            speakText = "じゅう",
-            speakLocale = jp,
-            options = listOf("10", "3", "7", "2"),
-            correctAnswer = "10"
-        )
-    )
-
-    private val greenTop = Color(0xFF58CC02)
-    private val greenLip = Color(0xFF46A302)
-    private val blueTop = Color(0xFF1CB0F6)
-    private val blueLip = Color(0xFF1899D6)
-    private val purpleTop = Color(0xFFA56EFF)
-    private val purpleLip = Color(0xFF8549BA)
-    private val goldTop = Color(0xFFFFC800)
-    private val goldLip = Color(0xFFDAA500)
-
-    private fun ensureLearnFirst(list: List<Exercise>): List<Exercise> {
-        val (learns, quizzes) = list.partition { it.type == ExerciseType.LEARN_CARD }
-        return learns + quizzes
-    }
-
-    private fun buildSectionNodes(prefix: String, exA: List<Exercise>, exB: List<Exercise>, titleA: String, titleB: String): List<PathNodeData> {
-        val orderedA = ensureLearnFirst(exA)
-        val orderedB = ensureLearnFirst(exB)
-        val trophyMix = ensureLearnFirst(orderedA + orderedB.take(2)).distinctBy { it.id }
-        return listOf(
-            PathNodeData(0, titleA, PathNodeType.STAR, orderedA, xpReward = 15),
-            PathNodeData(1, "Quick Practice", PathNodeType.AUDIO, orderedB, xpReward = 15),
-            PathNodeData(2, "Story Read", PathNodeType.BOOK, orderedA, xpReward = 20),
-            PathNodeData(3, "Penguin Bonus", PathNodeType.PENGUIN_CHECKPOINT, orderedB, xpReward = 20),
-            PathNodeData(4, "Treasure Chest", PathNodeType.CHEST, emptyList(), rewardGems = 45, xpReward = 10),
-            PathNodeData(5, titleB, PathNodeType.TROPHY, trophyMix, xpReward = 30)
-        )
-    }
-
-    val course: CourseData = CourseData(
-        id = "japanese",
-        name = "Japanese",
-        nativeSubtitle = "日本語 • Hiragana, Katakana & Kanji",
-        kind = CourseKind.LANGUAGE,
-        flagCode = "JP",
-        locale = jp,
-        accentColor = Color(0xFFFF4B4B),
-        offlineSizeMb = 18,
-        sections = listOf(
-            SectionData(
-                index = 0,
-                title = "Section 1",
-                scoreRangeLabel = "1 to 9",
-                sampleTarget = "こんにちは！",
-                sampleReading = "ko n ni chi wa",
-                sampleMeaning = "Hello!",
-                mood = PenguinMood.WAVE,
-                units = listOf(
-                    UnitData(
-                        index = 0,
-                        title = "Order food and drinks",
-                        subtitle = "Section 1, Unit 1",
-                        accentColor = greenTop,
-                        accentLipColor = greenLip,
-                        nodes = buildSectionNodes("s0u0", orderFoodExercises(), greetingsExercises(), "Order food & drinks", "Unit 1 Trophy"),
-                        guidePhrases = listOf(
-                            GuidePhrase("おちゃ ください。", "ocha kudasai.", "Green tea, please.", "Use ください (kudasai) to politely ask for an item."),
-                            GuidePhrase("みず と すし", "mizu to sushi", "Water and sushi", "と (to) connects nouns just like 'and'."),
-                            GuidePhrase("ごはん", "gohan", "Rice / a meal", "Gohan means cooked rice and also refers to a meal!")
-                        )
-                    ),
-                    UnitData(
-                        index = 1,
-                        title = "Greet people politely",
-                        subtitle = "Section 1, Unit 2",
-                        accentColor = blueTop,
-                        accentLipColor = blueLip,
-                        nodes = buildSectionNodes("s0u1", greetingsExercises(), travelExercises(), "Polite greetings", "Unit 2 Trophy"),
-                        guidePhrases = listOf(
-                            GuidePhrase("こんにちは", "konnichiwa", "Hello / Good afternoon"),
-                            GuidePhrase("おはようございます", "ohayou gozaimasu", "Good morning (polite)"),
-                            GuidePhrase("すみません", "sumimasen", "Excuse me / I'm sorry")
-                        )
-                    )
-                )
-            ),
-            SectionData(
-                index = 1,
-                title = "Section 2",
-                scoreRangeLabel = "10 to 19",
-                sampleTarget = "日本ごをべんきょうしたいです。",
-                sampleReading = "nihongo o benkyou shitai desu",
-                sampleMeaning = "I want to study Japanese.",
-                mood = PenguinMood.EXCITED,
-                units = listOf(
-                    UnitData(
-                        index = 0,
-                        title = "Ask for directions",
-                        subtitle = "Section 2, Unit 1",
-                        accentColor = purpleTop,
-                        accentLipColor = purpleLip,
-                        nodes = buildSectionNodes("s1u0", travelExercises(), numbersExercises(), "Finding the station", "Travel Review"),
-                        guidePhrases = listOf(
-                            GuidePhrase("えき は どこ です か？", "eki wa doko desu ka?", "Where is the station?"),
-                            GuidePhrase("ホテル", "hoteru", "Hotel (written in Katakana)")
-                        )
-                    )
-                )
-            ),
-            SectionData(
-                index = 2,
-                title = "Section 3",
-                scoreRangeLabel = "20 to 29",
-                sampleTarget = "少し日本語が分かります。",
-                sampleReading = "sukoshi nihongo ga wakarimasu",
-                sampleMeaning = "I understand a little Japanese.",
-                mood = PenguinMood.HAPPY,
-                units = listOf(
-                    UnitData(
-                        index = 0,
-                        title = "Count and shop",
-                        subtitle = "Section 3, Unit 1",
-                        accentColor = goldTop,
-                        accentLipColor = goldLip,
-                        nodes = buildSectionNodes("s2u0", numbersExercises(), orderFoodExercises(), "Numbers & Yen", "Shopping Mastery"),
-                        guidePhrases = listOf(
-                            GuidePhrase("一・二・三", "ichi, ni, san", "One, two, three"),
-                            GuidePhrase("五百円", "gohyaku en", "500 yen")
-                        )
-                    )
-                )
-            ),
-            SectionData(
-                index = 3,
-                title = "Section 4",
-                scoreRangeLabel = "30 to 59",
-                sampleTarget = "少し日本語が話せます。",
-                sampleReading = "sukoshi nihongo ga hanasemasu",
-                sampleMeaning = "I can speak a little Japanese.",
-                mood = PenguinMood.STUDY,
-                units = listOf(
-                    UnitData(
-                        index = 0,
-                        title = "Describe your day",
-                        subtitle = "Section 4, Unit 1",
-                        accentColor = greenTop,
-                        accentLipColor = greenLip,
-                        nodes = buildSectionNodes("s3u0", greetingsExercises(), travelExercises(), "Daily routines", "Routine Champion"),
-                        guidePhrases = listOf(
-                            GuidePhrase("まいにち べんきょう します", "mainichi benkyou shimasu", "I study every day.")
-                        )
-                    )
-                )
-            ),
-            SectionData(
-                index = 4,
-                title = "Section 5",
-                scoreRangeLabel = "60 to 79",
-                sampleTarget = "日本語で日常会話ができます。",
-                sampleReading = "nihongo de nichijou kaiwa ga dekimasu",
-                sampleMeaning = "I can hold everyday conversations.",
-                mood = PenguinMood.EXCITED,
-                units = listOf(
-                    UnitData(
-                        index = 0,
-                        title = "Everyday conversations",
-                        subtitle = "Section 5, Unit 1",
-                        accentColor = blueTop,
-                        accentLipColor = blueLip,
-                        nodes = buildSectionNodes("s4u0", orderFoodExercises(), greetingsExercises(), "Cafe chat", "Conversation Pro"),
-                        guidePhrases = listOf(
-                            GuidePhrase("いっしょに いきましょう", "issho ni ikimashou", "Let's go together!")
-                        )
-                    )
-                )
-            ),
-            SectionData(
-                index = 5,
-                title = "Section 6",
-                scoreRangeLabel = "80 to 99",
-                sampleTarget = "場面によって色々な表現を使えます。",
-                sampleReading = "bamen ni yotte iroiro na hyougen o tsukaemasu",
-                sampleMeaning = "Use varied expressions for every situation.",
-                mood = PenguinMood.COOL,
-                units = listOf(
-                    UnitData(
-                        index = 0,
-                        title = "Natural expressions",
-                        subtitle = "Section 6, Unit 1",
-                        accentColor = purpleTop,
-                        accentLipColor = purpleLip,
-                        nodes = buildSectionNodes("s5u0", travelExercises(), orderFoodExercises(), "Polite vs casual", "Expression Master"),
-                        guidePhrases = listOf(
-                            GuidePhrase("よろしく おねがいします", "yoroshiku onegaishimasu", "Nice to meet you / Please take care of it.")
-                        )
-                    )
-                )
-            ),
-            SectionData(
-                index = 6,
-                title = "Section 7",
-                scoreRangeLabel = "100 to 114",
-                sampleTarget = "自分の目標や抽象的な話題について述べられます。",
-                sampleReading = "jibun no mokuhyou ya chuushouteki na wadai",
-                sampleMeaning = "Discuss your goals and deeper topics.",
-                mood = PenguinMood.EXCITED,
-                units = listOf(
-                    UnitData(
-                        index = 0,
-                        title = "Dreams and goals",
-                        subtitle = "Section 7, Unit 1",
-                        accentColor = goldTop,
-                        accentLipColor = goldLip,
-                        nodes = buildSectionNodes("s6u0", numbersExercises(), greetingsExercises(), "Future plans", "Goals Trophy"),
-                        guidePhrases = listOf(
-                            GuidePhrase("もくひょう が あります", "mokuhyou ga arimasu", "I have a goal.")
-                        )
-                    )
-                )
-            ),
-            SectionData(
-                index = 7,
-                title = "Section 8",
-                scoreRangeLabel = "115 to 128",
-                sampleTarget = "流暢に様々な話題について述べることができます。",
-                sampleReading = "ryuuchou ni samazama na wadai ni tsuite",
-                sampleMeaning = "Speak fluently across a wide range of topics!",
-                mood = PenguinMood.QUEST,
-                units = listOf(
-                    UnitData(
-                        index = 0,
-                        title = "Fluent mastery",
-                        subtitle = "Section 8, Unit 1",
-                        accentColor = greenTop,
-                        accentLipColor = greenLip,
-                        nodes = buildSectionNodes("s7u0", orderFoodExercises(), travelExercises(), "Mastery challenge", "Penguin Crown"),
-                        guidePhrases = listOf(
-                            GuidePhrase("おめでとう ございます！", "omedetou gozaimasu!", "Congratulations!")
-                        )
-                    )
-                )
-            )
+    val course: CourseData = CourseGenerator.buildLanguageCourse(
+        LanguageCourseSpec(
+            id = "japanese",
+            name = "Japanese",
+            nativeSubtitle = "日本語 • Hiragana, Katakana & Kanji",
+            flagCode = "JP",
+            localeTag = "ja-JP",
+            accentColor = Color(0xFFFF5A5A),
+            region = "Popular",
+            vocab = japaneseVocab,
+            offlineSizeMb = 18
         )
     )
 }
