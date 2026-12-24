@@ -12,6 +12,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
@@ -80,6 +84,7 @@ import com.example.data.model.ExerciseType
 import com.example.data.model.OverlayScreen
 import com.example.data.model.PenguinMood
 import com.example.ui.components.AnimatedPenguinCanvas
+import com.example.ui.components.ArcticAuroraGlow
 import com.example.ui.components.ConfettiBurst
 import com.example.ui.components.GlossyProgressBar
 import com.example.ui.components.PengoButton
@@ -120,26 +125,26 @@ fun LessonScreen(
 
     val queue = remember(lesson) { mutableStateListOf<Exercise>().apply { addAll(lesson.exercises) } }
     val initialTotal = remember(lesson) { lesson.exercises.size.coerceAtLeast(1) }
-    var currentIndex by remember { mutableIntStateOf(0) }
-    var completedCorrectFirstPass by remember { mutableIntStateOf(0) }
-    var totalChecks by remember { mutableIntStateOf(0) }
-    var correctChecks by remember { mutableIntStateOf(0) }
-    var isLessonFinished by remember { mutableStateOf(false) }
-    val startTimeMs = remember { System.currentTimeMillis() }
+    var currentIndex by remember(lesson) { mutableIntStateOf(0) }
+    var completedCorrectFirstPass by remember(lesson) { mutableIntStateOf(0) }
+    var totalChecks by remember(lesson) { mutableIntStateOf(0) }
+    var correctChecks by remember(lesson) { mutableIntStateOf(0) }
+    var isLessonFinished by remember(lesson) { mutableStateOf(false) }
+    val startTimeMs = remember(lesson) { System.currentTimeMillis() }
 
     // Per-question state
-    var answerState by remember { mutableStateOf(AnswerState.UNCHECKED) }
-    var selectedOption by remember { mutableStateOf<String?>(null) }
-    val chosenWords = remember { mutableStateListOf<Pair<Int, String>>() }
-    var matchedLefts by remember { mutableStateOf(setOf<String>()) }
-    var selectedLeft by remember { mutableStateOf<String?>(null) }
-    var selectedRight by remember { mutableStateOf<String?>(null) }
-    var pairFeedbackWrong by remember { mutableStateOf(false) }
-    var selectedChessCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var musicPlayed by remember { mutableStateOf(false) }
-    var comboStreak by remember { mutableIntStateOf(0) }
-    var miniConfetti by remember { mutableIntStateOf(0) }
-    var showHint by remember { mutableStateOf(false) }
+    var answerState by remember(lesson) { mutableStateOf(AnswerState.UNCHECKED) }
+    var selectedOption by remember(lesson) { mutableStateOf<String?>(null) }
+    val chosenWords = remember(lesson) { mutableStateListOf<Pair<Int, String>>() }
+    var matchedLefts by remember(lesson) { mutableStateOf(setOf<String>()) }
+    var selectedLeft by remember(lesson) { mutableStateOf<String?>(null) }
+    var selectedRight by remember(lesson) { mutableStateOf<String?>(null) }
+    var pairFeedbackWrong by remember(lesson) { mutableStateOf(false) }
+    var selectedChessCell by remember(lesson) { mutableStateOf<Pair<Int, Int>?>(null) }
+    var musicPlayed by remember(lesson) { mutableStateOf(false) }
+    var comboStreak by remember(lesson) { mutableIntStateOf(0) }
+    var miniConfetti by remember(lesson) { mutableIntStateOf(0) }
+    var showHint by remember(lesson) { mutableStateOf(false) }
 
     val currentExercise = queue.getOrNull(currentIndex)
     val shakeOffset = remember { Animatable(0f) }
@@ -212,6 +217,11 @@ fun LessonScreen(
             .background(PengoBg)
             .navigationBarsPadding()
     ) {
+        ArcticAuroraGlow(
+            primaryColor = PengoBlue.copy(alpha = 0.7f),
+            secondaryColor = PengoQuestPurple.copy(alpha = 0.55f),
+            accentColor = PengoGreen.copy(alpha = 0.5f)
+        )
         Column(modifier = Modifier.fillMaxSize()) {
             // Top Progress Bar + Unlimited Energy Pill
             Row(
@@ -265,14 +275,53 @@ fun LessonScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp, vertical = 8.dp)
                 ) {
-                    // Tag badge
-                    Text(
-                        text = ex.tag,
-                        color = PengoQuestPurple,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
-                    )
+                    // Lesson stage title + animated combo badge + tag
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = lesson.title,
+                                color = PengoTextSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = ex.tag,
+                                color = PengoQuestPurple,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                        AnimatedVisibility(
+                            visible = comboStreak >= 2,
+                            enter = scaleIn(spring(dampingRatio = 0.48f, stiffness = Spring.StiffnessMedium)) + fadeIn(),
+                            exit = scaleOut() + fadeOut()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(PengoGold.copy(alpha = 0.16f))
+                                    .border(1.dp, PengoGold.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = PengoGold, modifier = Modifier.size(15.dp))
+                                Text(
+                                    text = "${comboStreak}x",
+                                    color = PengoGold,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = ex.prompt,
@@ -283,18 +332,28 @@ fun LessonScreen(
                         Spacer(Modifier.height(8.dp))
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(PengoSurface)
-                                .border(1.dp, PengoBorder, RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (showHint) PengoBlueBgTint else PengoSurface)
+                                .border(
+                                    1.dp,
+                                    if (showHint) PengoBlue.copy(alpha = 0.55f) else PengoBorder,
+                                    RoundedCornerShape(12.dp)
+                                )
                                 .clickable { showHint = !showHint }
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .padding(horizontal = 12.dp, vertical = 7.dp)
                         ) {
-                            Text(
-                                text = if (showHint) ex.hint else "Need a tip?",
-                                color = if (showHint) PengoBlue else PengoTextSecondary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            AnimatedContent(
+                                targetState = showHint,
+                                transitionSpec = { (fadeIn(tween(180)) + scaleIn(initialScale = 0.94f)) togetherWith fadeOut(tween(120)) },
+                                label = "hint_reveal"
+                            ) { expanded ->
+                                Text(
+                                    text = if (expanded) ex.hint else "Need a tip?",
+                                    color = if (expanded) PengoBlue else PengoTextSecondary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
                     Spacer(Modifier.height(18.dp))
@@ -507,20 +566,23 @@ fun LessonScreen(
         // Animated Feedback Drawer (Correct = Green, Wrong = Red)
         AnimatedVisibility(
             visible = answerState != AnswerState.UNCHECKED,
-            enter = slideInVertically { it },
-            exit = slideOutVertically { it },
+            enter = slideInVertically(spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(tween(150)),
+            exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(140)),
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
             val isCorrect = answerState == AnswerState.CORRECT
+            val drawerShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(drawerShape)
                     .background(if (isCorrect) PengoGreenBgTint else PengoRedBgTint)
                     .border(
                         width = 1.dp,
-                        color = if (isCorrect) PengoGreen.copy(alpha = 0.4f) else PengoRed.copy(alpha = 0.4f)
+                        color = if (isCorrect) PengoGreen.copy(alpha = 0.45f) else PengoRed.copy(alpha = 0.45f),
+                        shape = drawerShape
                     )
-                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1232,12 +1294,20 @@ private fun LessonCompleteScreen(
     avatarHat: String,
     onContinue: () -> Unit
 ) {
+    var revealed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { revealed = true }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(PengoBg)
             .navigationBarsPadding()
     ) {
+        ArcticAuroraGlow(
+            primaryColor = PengoGold,
+            secondaryColor = PengoGreen,
+            accentColor = PengoBlue
+        )
         ConfettiBurst(triggerKey = lessonTitle)
 
         Column(
@@ -1248,64 +1318,87 @@ private fun LessonCompleteScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            AnimatedPenguinCanvas(
-                size = 156.dp,
-                mood = PenguinMood.EXCITED,
-                hat = avatarHat,
-                celebrating = true
-            )
+            AnimatedVisibility(
+                visible = revealed,
+                enter = scaleIn(
+                    initialScale = 0.65f,
+                    animationSpec = spring(dampingRatio = 0.50f, stiffness = Spring.StiffnessMediumLow)
+                ) + fadeIn(tween(260))
+            ) {
+                AnimatedPenguinCanvas(
+                    size = 160.dp,
+                    mood = PenguinMood.EXCITED,
+                    hat = avatarHat,
+                    celebrating = true
+                )
+            }
             Spacer(Modifier.height(18.dp))
-            Text(
-                "Lesson Complete!",
-                style = MaterialTheme.typography.displayLarge,
-                color = PengoGold,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                lessonTitle,
-                style = MaterialTheme.typography.titleMedium,
-                color = PengoTextSecondary
-            )
+            AnimatedVisibility(
+                visible = revealed,
+                enter = slideInVertically(tween(340, delayMillis = 80)) { 28 } + fadeIn(tween(320, delayMillis = 80))
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "Lesson Complete!",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = PengoGold,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        lessonTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = PengoTextSecondary
+                    )
+                }
+            }
             Spacer(Modifier.height(28.dp))
 
-            var statsStarted by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) { statsStarted = true }
             val animatedXp by animateIntAsState(
-                targetValue = if (statsStarted) xpEarned else 0,
-                animationSpec = tween(720, easing = FastOutSlowInEasing),
+                targetValue = if (revealed) xpEarned else 0,
+                animationSpec = tween(760, easing = FastOutSlowInEasing),
                 label = "xp_count"
             )
             val animatedAcc by animateIntAsState(
-                targetValue = if (statsStarted) accuracyPercent else 0,
-                animationSpec = tween(860, easing = FastOutSlowInEasing),
+                targetValue = if (revealed) accuracyPercent else 0,
+                animationSpec = tween(900, easing = FastOutSlowInEasing),
                 label = "acc_count"
             )
             val animatedSec by animateIntAsState(
-                targetValue = if (statsStarted) elapsedSec.toInt() else 0,
-                animationSpec = tween(680, easing = FastOutSlowInEasing),
+                targetValue = if (revealed) elapsedSec.toInt() else 0,
+                animationSpec = tween(700, easing = FastOutSlowInEasing),
                 label = "sec_count"
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            AnimatedVisibility(
+                visible = revealed,
+                enter = slideInVertically(spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow)) { 42 } + fadeIn(tween(340, delayMillis = 150))
             ) {
-                StatResultBox("TOTAL XP", "+$animatedXp", PengoGold, Icons.Rounded.Bolt, Modifier.weight(1f))
-                StatResultBox("ACCURACY", "$animatedAcc%", PengoGreen, Icons.Rounded.TrackChanges, Modifier.weight(1f))
-                StatResultBox("SPEED", "${animatedSec}s", PengoBlue, Icons.Rounded.Timer, Modifier.weight(1f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    StatResultBox("TOTAL XP", "+$animatedXp", PengoGold, Icons.Rounded.Bolt, Modifier.weight(1f))
+                    StatResultBox("ACCURACY", "$animatedAcc%", PengoGreen, Icons.Rounded.TrackChanges, Modifier.weight(1f))
+                    StatResultBox("SPEED", "${animatedSec}s", PengoBlue, Icons.Rounded.Timer, Modifier.weight(1f))
+                }
             }
 
             Spacer(Modifier.height(44.dp))
-            PengoButton(
-                text = "CONTINUE",
-                onClick = onContinue,
-                shimmer = true,
-                containerColor = PengoBlue,
-                lipColor = PengoBlueLip,
-                tag = "lesson_finish_continue",
-                modifier = Modifier.fillMaxWidth()
-            )
+            AnimatedVisibility(
+                visible = revealed,
+                enter = slideInVertically(tween(360, delayMillis = 220)) { 36 } + fadeIn(tween(300, delayMillis = 220))
+            ) {
+                PengoButton(
+                    text = "CONTINUE",
+                    onClick = onContinue,
+                    shimmer = true,
+                    containerColor = PengoBlue,
+                    lipColor = PengoBlueLip,
+                    tag = "lesson_finish_continue",
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }

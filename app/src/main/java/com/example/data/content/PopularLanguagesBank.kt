@@ -165,6 +165,7 @@ object PopularLanguagesBank {
             VocabItem("Завтра", "ZAHV-trah", "Tomorrow")
         )),
         LanguageCourseSpec("arabic", "Arabic", "العربية", "SA", "ar-SA", Color(0xFF00A859), "Popular", listOf(
+            // Section 1: Greetings & Basics
             VocabItem("مرحبا", "mar-ha-ban", "Hello"),
             VocabItem("شكرا", "shuk-ran", "Thank you"),
             VocabItem("من فضلك", "min fad-lak", "Please"),
@@ -173,6 +174,7 @@ object PopularLanguagesBank {
             VocabItem("لا", "laa", "No"),
             VocabItem("صباح الخير", "sa-bah al-khayr", "Good morning"),
             VocabItem("مع السلامة", "ma'a as-sa-la-ma", "Goodbye"),
+            // Section 2: Food & Drink
             VocabItem("ماء", "maa", "Water"),
             VocabItem("خبز", "khubz", "Bread"),
             VocabItem("شاي", "shaay", "Tea"),
@@ -181,14 +183,42 @@ object PopularLanguagesBank {
             VocabItem("تفاحة", "tuf-faa-ha", "Apple"),
             VocabItem("لذيذ", "la-theeth", "Delicious"),
             VocabItem("الحساب", "al-hi-saab", "The bill"),
+            // Section 3: Places & Travel
             VocabItem("مطار", "ma-taar", "Airport"),
             VocabItem("شارع", "shaa-ri", "Street"),
+            VocabItem("فندق", "fun-duq", "Hotel"),
+            VocabItem("محطة", "ma-hat-ta", "Station"),
+            VocabItem("يمين", "ya-meen", "Right"),
+            VocabItem("يسار", "ya-saar", "Left"),
+            VocabItem("خريطة", "kha-ree-ta", "Map"),
+            VocabItem("تذكرة", "tath-ki-ra", "Ticket"),
+            // Section 4: People & Life
             VocabItem("صديق", "sa-deeq", "Friend"),
             VocabItem("عائلة", "aa-i-la", "Family"),
+            VocabItem("أم", "umm", "Mother"),
+            VocabItem("أب", "ab", "Father"),
             VocabItem("بيت", "bayt", "House"),
             VocabItem("كتاب", "ki-taab", "Book"),
+            VocabItem("مدرسة", "mad-ra-sa", "School"),
+            VocabItem("معلم", "mu-al-lim", "Teacher"),
+            // Section 5: Numbers & Time
+            VocabItem("واحد", "waa-hid", "One"),
+            VocabItem("اثنان", "ith-naan", "Two"),
+            VocabItem("ثلاثة", "tha-laa-tha", "Three"),
+            VocabItem("أربعة", "ar-ba-a", "Four"),
             VocabItem("اليوم", "al-yawm", "Today"),
-            VocabItem("غدا", "gha-dan", "Tomorrow")
+            VocabItem("غدا", "gha-dan", "Tomorrow"),
+            VocabItem("أمس", "ams", "Yesterday"),
+            VocabItem("الآن", "al-aan", "Now"),
+            // Section 6: Everyday Phrases
+            VocabItem("كيف حالك؟", "kay-fa haa-luk", "How are you?"),
+            VocabItem("بخير", "bi-khayr", "I am fine"),
+            VocabItem("مساء الخير", "ma-saa al-khayr", "Good evening"),
+            VocabItem("تصبح على خير", "tus-bih a-la khayr", "Good night"),
+            VocabItem("أهلا وسهلا", "ah-lan wa sah-lan", "Welcome"),
+            VocabItem("آسف", "aa-sif", "Sorry"),
+            VocabItem("أحب هذا", "u-hib-bu haa-tha", "I like this"),
+            VocabItem("كم السعر؟", "kam as-si'r", "How much?")
         )),
         LanguageCourseSpec("hindi", "Hindi", "हिन्दी", "IN", "hi-IN", Color(0xFFFF9600), "Asian", listOf(
             VocabItem("नमस्ते", "na-mas-te", "Hello"),

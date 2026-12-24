@@ -108,6 +108,7 @@ object CourseGenerator {
                     type = nodeType,
                     exercises = buildFreshBatchExercises(
                         idPrefix = "${spec.id}_s${sIdx}_l${lIdx}",
+                        stageNumber = lIdx + 1,
                         batch = batch,
                         allPool = pool,
                         locale = locale,
@@ -186,6 +187,7 @@ object CourseGenerator {
 
     private fun buildFreshBatchExercises(
         idPrefix: String,
+        stageNumber: Int,
         batch: List<VocabItem>,
         allPool: List<VocabItem>,
         locale: Locale,
@@ -199,7 +201,7 @@ object CourseGenerator {
             list += Exercise(
                 id = "${idPrefix}_learn_$idx",
                 type = ExerciseType.LEARN_CARD,
-                tag = "LEARN • $courseName",
+                tag = "STAGE $stageNumber • LEARN $courseName".uppercase(Locale.US),
                 prompt = "New word ${idx + 1} of ${batch.size}",
                 targetText = item.target,
                 romaji = item.reading,
@@ -381,7 +383,7 @@ object CourseGenerator {
                     exList += Exercise(
                         id = "${id}_s${sIdx}_c${cIdx}_learn$qIdx",
                         type = ExerciseType.LEARN_CARD,
-                        tag = "LEARN • ${topicTitle.uppercase(Locale.US)}",
+                        tag = "STAGE ${cIdx + 1} • LEARN ${topicTitle.uppercase(Locale.US)}",
                         prompt = q,
                         targetText = ans,
                         romaji = topicTitle,
@@ -391,7 +393,7 @@ object CourseGenerator {
                     exList += Exercise(
                         id = "${id}_s${sIdx}_c${cIdx}_q$qIdx",
                         type = ExerciseType.MULTIPLE_CHOICE,
-                        tag = topicTitle.uppercase(Locale.US),
+                        tag = "STAGE ${cIdx + 1} • ${topicTitle.uppercase(Locale.US)}",
                         prompt = q,
                         targetText = topicTitle,
                         options = (dist.take(3) + ans).distinct().sortedBy { (it + id + sIdx + cIdx + qIdx).hashCode() },
@@ -399,12 +401,12 @@ object CourseGenerator {
                         hint = "Key takeaway: $ans"
                     )
                 }
-                val stageTitle = when (cIdx) {
-                    0 -> "$topicTitle Part 1"
-                    1 -> "$topicTitle Part 2"
-                    2 -> "$topicTitle Deep Dive"
-                    else -> "$topicTitle Bonus"
-                }
+                val firstClean = qBatch.first().second
+                    .substringBefore(" /")
+                    .substringBefore(" (")
+                    .trim()
+                val shortCandidate = cleanShortLabel(firstClean, maxChars = 20).trimEnd('&', ',', ' ', '-', ':')
+                val stageTitle = if (shortCandidate.length >= 6) shortCandidate else "$topicTitle ${cIdx + 1}"
                 nodes += PathNodeData(
                     index = nodes.size,
                     title = stageTitle,
@@ -494,5 +496,19 @@ object CourseGenerator {
             mutable.add(prev + tail)
         }
         return mutable
+    }
+
+    private fun cleanShortLabel(raw: String, maxChars: Int): String {
+        val text = raw.replace(Regex("\\s+"), " ").trim()
+        if (text.length <= maxChars) return text
+        val words = text.split(" ")
+        val sb = StringBuilder()
+        for (w in words) {
+            val nextLen = if (sb.isEmpty()) w.length else sb.length + 1 + w.length
+            if (nextLen > maxChars) break
+            if (sb.isNotEmpty()) sb.append(' ')
+            sb.append(w)
+        }
+        return sb.toString().ifBlank { words.first().take(maxChars) }
     }
 }

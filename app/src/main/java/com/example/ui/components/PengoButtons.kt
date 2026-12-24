@@ -249,6 +249,16 @@ fun PengoCard(
                 .padding(bottom = lipDepth)
                 .clip(shape)
                 .background(containerColor)
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.055f), Color.Transparent),
+                            startY = 0f,
+                            endY = size.height * 0.45f
+                        )
+                    )
+                }
                 .border(BorderStroke(borderWidth, borderColor), shape),
             content = content
         )

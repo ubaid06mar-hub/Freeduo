@@ -70,9 +70,9 @@ fun PengoBottomNavBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(PengoBg)
+            .background(PengoBg.copy(alpha = 0.96f))
     ) {
-        HorizontalDivider(color = PengoBorder.copy(alpha = 0.65f), thickness = 1.dp)
+        HorizontalDivider(color = PengoBorder.copy(alpha = 0.8f), thickness = 1.dp)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -193,13 +193,23 @@ private fun NavTabItem(
 ) {
     val shape = RoundedCornerShape(16.dp)
     val scale by animateFloatAsState(
-        targetValue = if (selected) 1.06f else 0.96f,
-        animationSpec = spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMedium),
+        targetValue = if (selected) 1.09f else 0.95f,
+        animationSpec = spring(dampingRatio = 0.48f, stiffness = Spring.StiffnessMedium),
         label = "tab_scale"
     )
+    val liftY by animateFloatAsState(
+        targetValue = if (selected) -2.5f else 0f,
+        animationSpec = spring(dampingRatio = 0.52f, stiffness = Spring.StiffnessMedium),
+        label = "tab_lift"
+    )
+    val indicatorWidth by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+        label = "tab_indicator"
+    )
     val bgColor by animateColorAsState(
-        targetValue = if (selected) accentColor.copy(alpha = 0.14f) else Color.Transparent,
-        animationSpec = tween(200),
+        targetValue = if (selected) accentColor.copy(alpha = 0.16f) else Color.Transparent,
+        animationSpec = tween(220),
         label = "tab_bg"
     )
     val dotPulse = if (showDot) {
@@ -220,6 +230,7 @@ private fun NavTabItem(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
+                translationY = liftY
             }
             .clip(shape)
             .background(bgColor)
@@ -230,7 +241,19 @@ private fun NavTabItem(
             ),
         contentAlignment = Alignment.Center
     ) {
-        icon()
+        Box(modifier = Modifier.offset(y = if (selected) (-1).dp else 0.dp)) {
+            icon()
+        }
+        if (indicatorWidth > 0.05f) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 4.dp)
+                    .size(width = (18.dp * indicatorWidth), height = 3.dp)
+                    .clip(CircleShape)
+                    .background(accentColor.copy(alpha = indicatorWidth))
+            )
+        }
         if (showDot) {
             Box(
                 modifier = Modifier

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
@@ -37,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -58,13 +60,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -135,12 +140,16 @@ fun LearnScreen(
     val courseScore = activeEnrollment?.score ?: 1.0
     val totalStages = CourseCatalog.totalStageCount(course)
 
-    // Build ordered list of ALL units across the entire course starting at current section (so 36-54 stages scroll right on the path!)
+    // Build ordered list of ALL units across the entire course starting at current section
     val orderedSections = remember(course.id, sectionIndex) {
         course.sections.drop(sectionIndex) + course.sections.take(sectionIndex)
     }
     val allEntries = remember(orderedSections) {
         orderedSections.flatMap { sec -> sec.units.map { u -> Triple(sec.index, u.index, u) } }
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(course.id, sectionIndex) {
+        listState.scrollToItem(0)
     }
     val firstIncomplete = allEntries.firstNotNullOfOrNull { (sIdx, uIdx, unit) ->
         unit.nodes.firstOrNull { node ->
@@ -184,8 +193,9 @@ fun LearnScreen(
                 )
             }
 
-            // Scrolling Learning Path — ALL 36–54 STAGES!
+            // Scrolling Learning Path — unique non-repeating stages
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp, start = 16.dp, end = 16.dp)
             ) {
@@ -255,7 +265,7 @@ fun LearnScreen(
                 }
 
                 allEntries.forEachIndexed { globalUnitPos, (sIdx, uIdx, unit) ->
-                    item(key = "banner_${sIdx}_${uIdx}") {
+                    item(key = "banner_${course.id}_${sIdx}_${uIdx}") {
                         SnowCappedUnitBanner(
                             unit = unit,
                             showSnow = profile.snowfallEnabled,
@@ -267,25 +277,35 @@ fun LearnScreen(
 
                     // Winding S-curve nodes
                     unit.nodes.forEachIndexed { idx, node ->
-                        item(key = "node_${sIdx}_${uIdx}_${node.index}") {
+                        item(key = "node_${course.id}_${sIdx}_${uIdx}_${node.index}") {
                             val lessonKey = "${course.id}_s${sIdx}_u${uIdx}_n${node.index}"
                             val progress = lessonProgressMap[lessonKey]
                             val isCompleted = (progress?.completedCount ?: 0) > 0
                             val isCurrent = (firstIncomplete == Triple(sIdx, uIdx, node.index)) ||
                                 (firstIncomplete == null && globalUnitPos == 0 && idx == 0)
-                            val xOffsetDp = (sin((globalUnitPos * 6 + idx) * 1.1) * 62.0).dp
+                            val xOffsetDp = (sin((globalUnitPos * 6 + idx) * 1.1) * 58.0).dp
                             val nextXOffsetDp = if (idx < unit.nodes.lastIndex) {
-                                (sin((globalUnitPos * 6 + idx + 1) * 1.1) * 62.0).dp
+                                (sin((globalUnitPos * 6 + idx + 1) * 1.1) * 58.0).dp
                             } else null
 
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(if (idx == 2) 136.dp else 116.dp),
+                                    .height(if (idx == 2) 156.dp else 138.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                // Smooth curved S-bezier path connector to the next node!
+                                // Smooth curved S-bezier path connector with glow & marching flow on active node
                                 if (nextXOffsetDp != null) {
+                                    val dashPhase = if (isCurrent) {
+                                        val flowInf = rememberInfiniteTransition(label = "path_flow")
+                                        val p by flowInf.animateFloat(
+                                            initialValue = 34f,
+                                            targetValue = 0f,
+                                            animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart),
+                                            label = "dash_phase"
+                                        )
+                                        p
+                                    } else 0f
                                     Canvas(modifier = Modifier.fillMaxSize()) {
                                         val cx = size.width / 2f
                                         val startX = cx + xOffsetDp.toPx()
@@ -297,15 +317,28 @@ fun LearnScreen(
                                             moveTo(startX, startY)
                                             cubicTo(startX, midY, endX, midY, endX, endY)
                                         }
-                                        drawPath(
-                                            path = path,
-                                            color = if (isCompleted) PengoGold.copy(alpha = 0.65f) else PengoBorder.copy(alpha = 0.85f),
-                                            style = Stroke(
-                                                width = if (isCompleted) 6.dp.toPx() else 4.dp.toPx(),
-                                                cap = StrokeCap.Round,
-                                                pathEffect = if (isCompleted) null else PathEffect.dashPathEffect(floatArrayOf(18f, 16f), 0f)
+                                        if (isCompleted) {
+                                            drawPath(
+                                                path = path,
+                                                color = PengoGold.copy(alpha = 0.22f),
+                                                style = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
                                             )
-                                        )
+                                            drawPath(
+                                                path = path,
+                                                color = PengoGold.copy(alpha = 0.78f),
+                                                style = Stroke(width = 5.5.dp.toPx(), cap = StrokeCap.Round)
+                                            )
+                                        } else {
+                                            drawPath(
+                                                path = path,
+                                                color = if (isCurrent) unit.accentColor.copy(alpha = 0.72f) else PengoBorder.copy(alpha = 0.85f),
+                                                style = Stroke(
+                                                    width = if (isCurrent) 5.dp.toPx() else 4.dp.toPx(),
+                                                    cap = StrokeCap.Round,
+                                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 16f), dashPhase)
+                                                )
+                                            )
+                                        }
                                     }
                                 }
 
@@ -347,6 +380,29 @@ fun LearnScreen(
                                         onClick = { onOpenNode(sIdx, uIdx, node) },
                                         tag = "path_node_${sIdx}_${uIdx}_${node.index}"
                                     )
+                                    // Crisp compact stage label so every level is clearly distinct
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(top = 2.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(PengoSurface.copy(alpha = 0.92f))
+                                            .border(
+                                                width = 1.dp,
+                                                color = if (isCurrent) unit.accentColor.copy(alpha = 0.65f) else PengoBorder.copy(alpha = 0.7f),
+                                                shape = RoundedCornerShape(8.dp)
+                                            )
+                                            .clickable { onOpenNode(sIdx, uIdx, node) }
+                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = if (node.type == PathNodeType.CHEST) "Chest" else "${idx + 1}. ${node.title}",
+                                            color = if (isCurrent) unit.accentColor else PengoTextSecondary,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -407,15 +463,20 @@ private fun LearnTopBar(
     onCourseClick: () -> Unit,
     onUnlimitedClick: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .statusBarsPadding()
-            .height(60.dp)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+            .background(PengoBg.copy(alpha = 0.90f))
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .height(60.dp)
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
         // Profile Avatar Button
         Box(
             modifier = Modifier
@@ -514,6 +575,8 @@ private fun LearnTopBar(
                 fontWeight = FontWeight.Bold
             )
         }
+        }
+        HorizontalDivider(color = PengoBorder.copy(alpha = 0.55f), thickness = 1.dp)
     }
 }
 
@@ -659,13 +722,27 @@ private fun SnowCappedUnitBanner(
                     .clip(RoundedCornerShape(20.dp))
                     .background(unit.accentLipColor)
             )
-            // Face
+            // Face with soft diagonal sheen
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(78.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(unit.accentColor),
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(unit.accentColor, unit.accentColor.copy(alpha = 0.88f))
+                        )
+                    )
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
+                                startY = 0f,
+                                endY = size.height * 0.52f
+                            )
+                        )
+                    },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(
@@ -760,16 +837,26 @@ private fun FloatingStartPill(text: String, color: Color) {
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
                 .background(PengoSurface)
-                .border(2.dp, PengoBorder, RoundedCornerShape(12.dp))
+                .border(2.dp, color.copy(alpha = 0.72f), RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 6.dp)
         ) {
             Text(
                 text = text,
                 color = color,
-                fontSize = 13.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 1.sp
             )
+        }
+        // Crisp downward speech-bubble pointer
+        Canvas(modifier = Modifier.size(width = 14.dp, height = 7.dp)) {
+            val tri = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width, 0f)
+                lineTo(size.width / 2f, size.height)
+                close()
+            }
+            drawPath(tri, color = color.copy(alpha = 0.72f))
         }
     }
 }
@@ -789,8 +876,13 @@ private fun PathCircleNode(
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressOffset by animateDpAsState(
         targetValue = if (isPressed) 6.dp else 0.dp,
-        animationSpec = spring(),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessHigh),
         label = "node_press"
+    )
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed) 0.91f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "node_scale"
     )
 
     val topColor = when {
@@ -815,6 +907,10 @@ private fun PathCircleNode(
         modifier = Modifier
             .testTag(tag)
             .size(100.dp)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -822,7 +918,7 @@ private fun PathCircleNode(
             ),
         contentAlignment = Alignment.Center
     ) {
-        // Animated rotating & pulsing outer ring on the active node!
+        // Animated rotating ring + soft radial glow aura on the active node
         if (isCurrent) {
             val ringInf = rememberInfiniteTransition(label = "node_ring")
             val rotationDeg by ringInf.animateFloat(
@@ -833,7 +929,7 @@ private fun PathCircleNode(
             )
             val pulseScale by ringInf.animateFloat(
                 initialValue = 0.96f,
-                targetValue = 1.08f,
+                targetValue = 1.09f,
                 animationSpec = infiniteRepeatable(tween(1100, easing = EaseInOutSine), RepeatMode.Reverse),
                 label = "ring_pulse"
             )
@@ -845,7 +941,13 @@ private fun PathCircleNode(
                         scaleY = pulseScale
                     }
             ) {
-                val stroke = Stroke(width = 6.5.dp.toPx(), cap = StrokeCap.Round)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(accentColor.copy(alpha = 0.28f), Color.Transparent),
+                        radius = size.minDimension * 0.52f
+                    )
+                )
+                val stroke = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
                 rotate(degrees = rotationDeg) {
                     listOf(-80f, 10f, 100f, 190f).forEach { start ->
                         drawArc(
@@ -928,12 +1030,31 @@ private fun MinimalActionPill(
     modifier: Modifier = Modifier,
     icon: @Composable () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.95f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "pill_scale"
+    )
     Row(
         modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(RoundedCornerShape(16.dp))
-            .background(PengoSurface)
-            .border(1.dp, PengoBorder, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(accent.copy(alpha = 0.14f), PengoSurface)
+                )
+            )
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            )
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -942,7 +1063,7 @@ private fun MinimalActionPill(
             modifier = Modifier
                 .size(34.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(accent.copy(alpha = 0.14f)),
+                .background(accent.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
             icon()

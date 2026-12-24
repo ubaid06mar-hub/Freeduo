@@ -2,6 +2,11 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -161,6 +166,13 @@ fun CoursePickerScreen(
             onValueChange = { searchQuery = it },
             placeholder = { Text("Search AI, Python, Kazakh, Chess, Zulu…", color = PengoTextSecondary) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = PengoBlue) },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { searchQuery = "" }) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = PengoTextSecondary, modifier = Modifier.size(20.dp))
+                    }
+                }
+            },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -183,11 +195,18 @@ fun CoursePickerScreen(
         ) {
             items(filters) { f ->
                 val active = f == selectedFilter
+                val chipBg by animateColorAsState(if (active) PengoBlueBgTint else PengoBg, tween(180), label = "chip_bg")
+                val chipBorder by animateColorAsState(if (active) PengoBlue.copy(alpha = 0.78f) else PengoBorder, tween(180), label = "chip_border")
+                val chipScale by animateFloatAsState(if (active) 1.04f else 1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium), label = "chip_scale")
                 Box(
                     modifier = Modifier
+                        .graphicsLayer {
+                            scaleX = chipScale
+                            scaleY = chipScale
+                        }
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (active) PengoBlueBgTint else PengoBg)
-                        .border(1.dp, if (active) PengoBlue.copy(alpha = 0.7f) else PengoBorder, RoundedCornerShape(12.dp))
+                        .background(chipBg)
+                        .border(1.dp, chipBorder, RoundedCornerShape(12.dp))
                         .clickable { selectedFilter = f }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) {
@@ -225,10 +244,16 @@ fun CoursePickerScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(group.title, style = MaterialTheme.typography.titleLarge, color = PengoTextPrimary)
+                        val chevronRot by animateFloatAsState(
+                            targetValue = if (isExpanded) 180f else 0f,
+                            animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+                            label = "chevron_rot"
+                        )
                         Icon(
-                            imageVector = if (isExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                            imageVector = Icons.Rounded.KeyboardArrowDown,
                             contentDescription = "Toggle ${group.title}",
-                            tint = PengoTextSecondary
+                            tint = PengoTextSecondary,
+                            modifier = Modifier.graphicsLayer { rotationZ = chevronRot }
                         )
                     }
                 }
@@ -239,12 +264,14 @@ fun CoursePickerScreen(
                             group.items.forEach { item ->
                                 val targetId = item.mappedCourseId ?: return@forEach
                                 val selected = selectedCourseId == targetId
+                                val rowBg by animateColorAsState(if (selected) PengoBlueBgTint else PengoSurface, tween(180), label = "row_bg")
+                                val rowBorder by animateColorAsState(if (selected) PengoBlue.copy(alpha = 0.8f) else PengoBorder, tween(180), label = "row_border")
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(16.dp))
-                                        .background(if (selected) PengoBlueBgTint else PengoSurface)
-                                        .border(1.dp, if (selected) PengoBlue.copy(alpha = 0.75f) else PengoBorder, RoundedCornerShape(16.dp))
+                                        .background(rowBg)
+                                        .border(if (selected) 1.5.dp else 1.dp, rowBorder, RoundedCornerShape(16.dp))
                                         .clickable { selectedCourseId = targetId }
                                         .padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -292,6 +319,7 @@ fun CoursePickerScreen(
             PengoButton(
                 text = "OPEN ${CourseCatalog.byId(selectedCourseId).name.uppercase()}",
                 onClick = { onSelectCourse(selectedCourseId) },
+                shimmer = true,
                 containerColor = PengoBlue,
                 lipColor = PengoBlueLip,
                 contentColor = PengoBg,

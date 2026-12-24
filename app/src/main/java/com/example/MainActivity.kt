@@ -410,13 +410,21 @@ fun PengoRootApp(
                     audio = vm.audio,
                     onClose = vm::closeOverlay
                 )
-                is OverlayScreen.ActiveLesson -> LessonScreen(
-                    lesson = activeOverlay,
-                    avatarHat = profile.avatarHat,
-                    audio = vm.audio,
-                    onComplete = { accuracy -> vm.completeActiveLesson(activeOverlay, accuracy) },
-                    onClose = vm::closeOverlay
-                )
+                is OverlayScreen.ActiveLesson -> key(
+                    activeOverlay.courseId,
+                    activeOverlay.sectionIndex,
+                    activeOverlay.unitIndex,
+                    activeOverlay.nodeIndex,
+                    activeOverlay.title
+                ) {
+                    LessonScreen(
+                        lesson = activeOverlay,
+                        avatarHat = profile.avatarHat,
+                        audio = vm.audio,
+                        onComplete = { accuracy -> vm.completeActiveLesson(activeOverlay, accuracy) },
+                        onClose = vm::closeOverlay
+                    )
+                }
                 OverlayScreen.ChessBotArena -> ChessBotArenaScreen(
                     audio = vm.audio,
                     onWinXp = vm::awardBonusXp,

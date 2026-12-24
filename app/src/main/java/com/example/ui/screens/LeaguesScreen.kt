@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,7 @@ import com.example.data.db.UserProfileEntity
 import com.example.data.model.LeagueMember
 import com.example.data.model.PenguinMood
 import com.example.ui.components.AnimatedPenguinCanvas
+import com.example.ui.components.ArcticAuroraGlow
 import com.example.ui.components.PengoButton
 import com.example.ui.components.PengoCard
 import com.example.ui.theme.PengoBg
@@ -150,20 +152,32 @@ fun LeaguesScreen(
         LeagueMember(0, "Momo (Bot)", 120, Color(0xFFFF86D0))
     ).sortedByDescending { it.xp }.mapIndexed { idx, m -> m.copy(rank = idx + 1) }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(PengoBg)
     ) {
-        // Tier Banner Header
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(PengoSurface)
-                .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        ArcticAuroraGlow(
+            primaryColor = tierColor,
+            secondaryColor = PengoQuestPurple,
+            accentColor = PengoBlue
+        )
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Tier Banner Header with subtle sheen & rounded bottom
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(tierColor.copy(alpha = 0.16f), PengoSurface)
+                        )
+                    )
+                    .border(1.dp, tierColor.copy(alpha = 0.25f), RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                    .statusBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
             val trophyInf = rememberInfiniteTransition(label = "tier_pulse")
             val trophyScale by trophyInf.animateFloat(
                 initialValue = 0.96f,
@@ -257,6 +271,7 @@ fun LeaguesScreen(
                     }
                 }
             }
+        }
         }
     }
 }
