@@ -60,7 +60,10 @@ data class Exercise(
     val chessFromCol: Int = -1,
     val chessTargetRow: Int = -1,
     val chessTargetCol: Int = -1,
-    val hint: String = ""
+    val hint: String = "",
+    val exampleCode: String = "",
+    val exampleOutput: String = "",
+    val isCodeConcept: Boolean = false
 )
 
 data class PathNodeData(

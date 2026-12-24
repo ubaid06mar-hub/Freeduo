@@ -380,6 +380,7 @@ object CourseGenerator {
                 }
                 val exList = mutableListOf<Exercise>()
                 qBatch.forEachIndexed { qIdx, (q, ans, dist) ->
+                    val exp = SubjectExplanations.lookup(id, topicTitle, q, ans)
                     exList += Exercise(
                         id = "${id}_s${sIdx}_c${cIdx}_learn$qIdx",
                         type = ExerciseType.LEARN_CARD,
@@ -387,18 +388,21 @@ object CourseGenerator {
                         prompt = q,
                         targetText = ans,
                         romaji = topicTitle,
-                        correctAnswer = ans,
-                        hint = "Remember this key fact before the check."
+                        correctAnswer = exp.meaning,
+                        hint = "Remember how $ans works before your quick check.",
+                        exampleCode = exp.example,
+                        exampleOutput = exp.result,
+                        isCodeConcept = exp.isCode
                     )
                     exList += Exercise(
                         id = "${id}_s${sIdx}_c${cIdx}_q$qIdx",
                         type = ExerciseType.MULTIPLE_CHOICE,
                         tag = "STAGE ${cIdx + 1} • ${topicTitle.uppercase(Locale.US)}",
                         prompt = q,
-                        targetText = topicTitle,
+                        targetText = "",
                         options = (dist.take(3) + ans).distinct().sortedBy { (it + id + sIdx + cIdx + qIdx).hashCode() },
                         correctAnswer = ans,
-                        hint = "Key takeaway: $ans"
+                        hint = exp.meaning
                     )
                 }
                 val firstClean = qBatch.first().second
@@ -468,7 +472,15 @@ object CourseGenerator {
                         accentColor = topColor,
                         accentLipColor = lipColor,
                         nodes = nodes,
-                        guidePhrases = qList.map { GuidePhrase(it.second, it.first, "") }
+                        guidePhrases = qList.map { (q, ans, _) ->
+                            val exp = SubjectExplanations.lookup(id, topicTitle, q, ans)
+                            GuidePhrase(
+                                target = ans,
+                                reading = q,
+                                meaning = exp.meaning,
+                                tip = if (exp.example.isNotEmpty() && exp.result.isNotEmpty()) "${exp.example} → ${exp.result}" else ""
+                            )
+                        }
                     )
                 )
             )

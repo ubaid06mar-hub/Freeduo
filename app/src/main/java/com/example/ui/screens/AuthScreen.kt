@@ -327,6 +327,13 @@ fun AuthScreen(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
+                    Text(
+                        text = "v${com.example.BuildConfig.VERSION_NAME}",
+                        color = PengoTextSecondary.copy(alpha = 0.55f),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
             Spacer(Modifier.height(6.dp))

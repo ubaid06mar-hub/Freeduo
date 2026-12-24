@@ -443,27 +443,26 @@ fun PengoRootApp(
             ConfettiBurst(triggerKey = confettiTrigger)
         }
 
-        // Floating reward/status toast banner with bouncy spring entrance
+        // Floating reward/status toast banner docked cleanly above bottom controls (never overlaps lesson header!)
         AnimatedVisibility(
             visible = bannerMessage != null,
-            enter = slideInVertically(spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium)) { -it } + fadeIn(),
-            exit = slideOutVertically(tween(180)) { -it } + fadeOut(),
+            enter = slideInVertically(spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMedium)) { it } + fadeIn(),
+            exit = slideOutVertically(tween(180)) { it } + fadeOut(),
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = 64.dp, start = 20.dp, end = 20.dp)
+                .align(Alignment.BottomCenter)
+                .padding(bottom = if (overlay is OverlayScreen.None) 84.dp else 96.dp, start = 20.dp, end = 20.dp)
         ) {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
-                    .background(PengoSurface)
-                    .border(1.dp, PengoBlue.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
+                    .background(PengoSurface.copy(alpha = 0.97f))
+                    .border(1.5.dp, PengoBlue.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
                     .padding(horizontal = 18.dp, vertical = 10.dp)
             ) {
                 Text(
                     text = bannerMessage.orEmpty(),
                     color = Color.White,
-                    fontSize = 14.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center
                 )

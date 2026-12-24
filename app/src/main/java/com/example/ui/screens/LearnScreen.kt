@@ -199,6 +199,94 @@ fun LearnScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp, start = 16.dp, end = 16.dp)
             ) {
+                // Crisp Course Progress Summary Header Card
+                item(key = "course_progress_summary") {
+                    val playableNodes = remember(allEntries) {
+                        allEntries.flatMap { (sIdx, uIdx, unit) ->
+                            unit.nodes.filter { it.exercises.isNotEmpty() || it.type == PathNodeType.CHEST }
+                                .map { node -> Triple(sIdx, uIdx, node) }
+                        }
+                    }
+                    val totalPlayable = playableNodes.size.coerceAtLeast(1)
+                    val completedNodes = playableNodes.count { (sIdx, uIdx, node) ->
+                        val key = "${course.id}_s${sIdx}_u${uIdx}_n${node.index}"
+                        (lessonProgressMap[key]?.completedCount ?: 0) > 0
+                    }
+                    val pct = ((completedNodes * 100f) / totalPlayable).toInt().coerceIn(0, 100)
+                    val resumeTarget = playableNodes.firstOrNull { (sIdx, uIdx, node) ->
+                        val key = "${course.id}_s${sIdx}_u${uIdx}_n${node.index}"
+                        (lessonProgressMap[key]?.completedCount ?: 0) == 0
+                    } ?: playableNodes.firstOrNull()
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(PengoSurfaceElevated, PengoSurface)
+                                )
+                            )
+                            .border(1.dp, PengoBlue.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+                            .padding(14.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CourseFlagBadge(flagCode = course.flagCode, width = 42.dp, height = 30.dp)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = course.name,
+                                        color = PengoTextPrimary,
+                                        fontSize = 15.5.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "$completedNodes/$totalPlayable stages • $pct% complete",
+                                        color = PengoTextSecondary,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                                if (resumeTarget != null) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(
+                                                Brush.horizontalGradient(
+                                                    listOf(PengoBlue, Color(0xFF19A0E8))
+                                                )
+                                            )
+                                            .clickable {
+                                                onOpenNode(resumeTarget.first, resumeTarget.second, resumeTarget.third)
+                                            }
+                                            .padding(horizontal = 14.dp, vertical = 9.dp)
+                                            .testTag("resume_active_stage_button")
+                                    ) {
+                                        Text(
+                                            text = if (completedNodes == 0) "Start" else "Resume",
+                                            color = PengoBg,
+                                            fontSize = 12.5.sp,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                    }
+                                }
+                            }
+                            GlossyProgressBar(
+                                progress = completedNodes.toFloat() / totalPlayable.toFloat(),
+                                fillColor = if (pct >= 100) PengoGold else PengoGreen,
+                                height = 10.dp
+                            )
+                        }
+                    }
+                }
+
                 // Minimal Quick-Action Row: Chess Bots (only bot!) & Speed Blitz
                 item(key = "arcade_strip") {
                     Row(

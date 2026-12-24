@@ -3,10 +3,12 @@ package com.example.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -45,15 +47,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SlowMotionVideo
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.Icon
@@ -71,14 +77,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.audio.PengoAudioEngine
+import com.example.data.content.SubjectExplanations
 import com.example.data.model.Exercise
 import com.example.data.model.ExerciseType
 import com.example.data.model.OverlayScreen
@@ -105,6 +114,8 @@ import com.example.ui.theme.PengoRed
 import com.example.ui.theme.PengoRedBgTint
 import com.example.ui.theme.PengoRedLip
 import com.example.ui.theme.PengoSurface
+import com.example.ui.theme.PengoSurfaceAlt
+import com.example.ui.theme.PengoSurfaceElevated
 import com.example.ui.theme.PengoTextMuted
 import com.example.ui.theme.PengoTextPrimary
 import com.example.ui.theme.PengoTextSecondary
@@ -656,9 +667,22 @@ private fun LearnCardBody(
     audio: PengoAudioEngine,
     avatarHat: String
 ) {
-    val popScale = remember(ex.id) { Animatable(0.86f) }
+    val popScale = remember(ex.id) { Animatable(0.90f) }
+    val slideOffset = remember(ex.id) { Animatable(18f) }
     LaunchedEffect(ex.id) {
-        popScale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+        popScale.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow))
+    }
+    LaunchedEffect(ex.id) {
+        slideOffset.animateTo(0f, spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow))
+    }
+
+    val hasExample = ex.exampleCode.isNotEmpty() || ex.exampleOutput.isNotEmpty()
+    val isSubjectConcept = ex.speakText.isEmpty() || hasExample
+    val accentColor = if (ex.isCodeConcept) PengoEmerald else PengoBlue
+    val badgeLabel = when {
+        ex.isCodeConcept -> "CODE CONCEPT"
+        hasExample -> "KEY CONCEPT"
+        else -> "LEARN FIRST"
     }
 
     Column(
@@ -667,113 +691,309 @@ private fun LearnCardBody(
             .graphicsLayer {
                 scaleX = popScale.value
                 scaleY = popScale.value
+                translationY = slideOffset.value
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Coach row with crisp rounded bubble
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            AnimatedPenguinCanvas(size = 76.dp, mood = PenguinMood.EXCITED, hat = avatarHat, celebrating = false)
+            AnimatedPenguinCanvas(size = 72.dp, mood = PenguinMood.EXCITED, hat = avatarHat, celebrating = false)
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(PengoSurface)
-                    .border(1.dp, PengoBorder, RoundedCornerShape(16.dp))
-                    .padding(14.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(PengoSurfaceElevated, PengoSurface)
+                        )
+                    )
+                    .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Text(
-                    "Take a moment to learn this first. Tap the card to listen.",
+                    text = if (ex.speakText.isNotEmpty()) {
+                        "Learn this phrase first — tap the card to hear it spoken."
+                    } else {
+                        "Read what it does and check the example before your quiz."
+                    },
                     color = PengoTextSecondary,
                     fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
         }
 
-        // Clean Minimalist Hero Flashcard
-        PengoCard(
-            containerColor = PengoSurface,
-            borderColor = PengoBlue.copy(alpha = 0.55f),
-            borderWidth = 1.dp,
-            lipDepth = 2.dp,
-            onClick = {
-                if (ex.speakText.isNotEmpty()) audio.speak(ex.speakText, ex.speakLocale, slow = false)
-            },
-            modifier = Modifier.fillMaxWidth()
+        // Redesigned layered teaching card
+        val cardShape = RoundedCornerShape(22.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(cardShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(PengoSurfaceElevated, PengoSurface)
+                    )
+                )
+                .border(1.5.dp, accentColor.copy(alpha = 0.45f), cardShape)
+                .clickable(enabled = ex.speakText.isNotEmpty()) {
+                    audio.speak(ex.speakText, ex.speakLocale, slow = false)
+                }
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            // Top badge & topic pill row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(accentColor.copy(alpha = 0.16f))
+                        .border(1.dp, accentColor.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = if (ex.isCodeConcept) Icons.Rounded.Code else Icons.Rounded.Lightbulb,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = badgeLabel,
+                        color = accentColor,
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 0.8.sp
+                    )
+                }
+                if (ex.romaji.isNotEmpty() && isSubjectConcept) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(PengoSurfaceAlt)
+                            .border(1.dp, PengoBorder, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = ex.romaji,
+                            color = PengoTextSecondary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+
+            // Hero concept display (sleek dark terminal header for code concepts)
+            if (ex.isCodeConcept) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(PengoBg)
+                        .border(1.dp, PengoBorder, RoundedCornerShape(16.dp))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(PengoSurfaceAlt.copy(alpha = 0.6f))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(Modifier.size(9.dp).clip(CircleShape).background(PengoRed.copy(alpha = 0.85f)))
+                        Box(Modifier.size(9.dp).clip(CircleShape).background(PengoGold.copy(alpha = 0.85f)))
+                        Box(Modifier.size(9.dp).clip(CircleShape).background(PengoEmerald.copy(alpha = 0.85f)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = ex.romaji.ifEmpty { "syntax" },
+                            color = PengoTextMuted,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Text(
+                        text = ex.targetText,
+                        color = PengoEmerald,
+                        fontSize = if (ex.targetText.length > 18) 22.sp else 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 18.dp)
+                    )
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = ex.targetText,
+                        color = PengoTextPrimary,
+                        fontSize = if (ex.targetText.length > 18) 26.sp else 34.sp,
+                        lineHeight = if (ex.targetText.length > 18) 32.sp else 40.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center
+                    )
+                    if (ex.romaji.isNotEmpty() && !isSubjectConcept) {
+                        Text(
+                            text = ex.romaji,
+                            color = PengoBlue,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+
+            // WHAT IT MEANS / DOES callout box
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(PengoBlue.copy(alpha = 0.14f))
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                ) {
-                    Text("LEARN FIRST", color = PengoBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-                }
-
-                Text(
-                    text = ex.targetText,
-                    color = PengoTextPrimary,
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center
-                )
-
-                if (ex.romaji.isNotEmpty()) {
-                    Text(
-                        text = ex.romaji,
-                        color = PengoBlue,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(PengoGreen.copy(alpha = 0.14f), PengoGreenBgTint.copy(alpha = 0.85f))
+                        )
                     )
-                }
+                    .border(1.dp, PengoGreen.copy(alpha = 0.50f), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text(
+                    text = if (isSubjectConcept) {
+                        if (ex.isCodeConcept) "WHAT IT DOES" else "WHAT IT MEANS"
+                    } else "MEANING",
+                    color = PengoGreen,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.9.sp
+                )
+                Text(
+                    text = ex.correctAnswer,
+                    color = if (isSubjectConcept) PengoTextPrimary else PengoGreen,
+                    fontSize = if (isSubjectConcept) 15.5.sp else 22.sp,
+                    lineHeight = if (isSubjectConcept) 22.sp else 28.sp,
+                    fontWeight = if (isSubjectConcept) FontWeight.SemiBold else FontWeight.ExtraBold,
+                    textAlign = if (isSubjectConcept) TextAlign.Start else TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-                Spacer(Modifier.height(4.dp))
-
-                Box(
+            // EXAMPLE & RESULT nested terminal/example card
+            if (hasExample) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(PengoGreen.copy(alpha = 0.12f))
-                        .border(1.dp, PengoGreen.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-                        .padding(vertical = 14.dp, horizontal = 16.dp),
-                    contentAlignment = Alignment.Center
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(PengoBg)
+                        .border(1.dp, PengoGold.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        text = ex.correctAnswer,
-                        color = PengoGreen,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (ex.isCodeConcept) Icons.Rounded.Terminal else Icons.Rounded.Lightbulb,
+                            contentDescription = null,
+                            tint = PengoGold,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = if (ex.isCodeConcept) "EXAMPLE CODE" else "EXAMPLE",
+                            color = PengoGold,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.8.sp
+                        )
+                    }
+                    if (ex.exampleCode.isNotEmpty()) {
+                        Text(
+                            text = ex.exampleCode,
+                            color = PengoTextPrimary,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            fontFamily = if (ex.isCodeConcept) FontFamily.Monospace else FontFamily.Default,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    if (ex.exampleOutput.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(PengoEmerald.copy(alpha = 0.12f))
+                                .border(1.dp, PengoEmerald.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                tint = PengoEmerald,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                text = "Result: ${ex.exampleOutput}",
+                                color = PengoEmerald,
+                                fontSize = 13.5.sp,
+                                lineHeight = 18.sp,
+                                fontFamily = if (ex.isCodeConcept) FontFamily.Monospace else FontFamily.Default,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
+            }
 
-                if (ex.hint.isNotEmpty()) {
-                    Spacer(Modifier.height(2.dp))
+            // Quick tip footer
+            if (ex.hint.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Lightbulb,
+                        contentDescription = null,
+                        tint = PengoBlue.copy(alpha = 0.8f),
+                        modifier = Modifier.size(16.dp)
+                    )
                     Text(
                         text = ex.hint,
                         color = PengoTextSecondary,
-                        fontSize = 13.sp,
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 18.sp
+                        lineHeight = 17.sp
                     )
                 }
             }
         }
 
-        // Audio buttons
+        // Audio buttons for spoken language cards
         if (ex.speakText.isNotEmpty()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -822,51 +1042,69 @@ private fun MultipleChoiceBody(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        AnimatedPenguinCanvas(size = 86.dp, mood = PenguinMood.THINKING, hat = avatarHat)
+        AnimatedPenguinCanvas(size = 78.dp, mood = PenguinMood.THINKING, hat = avatarHat)
         Box(
             modifier = Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(PengoSurface)
-                .border(2.dp, PengoBorder, RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Brush.horizontalGradient(listOf(PengoSurfaceElevated, PengoSurface)))
+                .border(1.5.dp, PengoBorder, RoundedCornerShape(18.dp))
                 .clickable(enabled = ex.speakText.isNotEmpty()) {
                     audio.speak(ex.speakText, ex.speakLocale, false)
                 }
-                .padding(16.dp)
+                .padding(14.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (ex.speakText.isNotEmpty()) {
-                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Speak", tint = PengoBlue, modifier = Modifier.size(26.dp))
-                }
-                Column {
-                    if (ex.romaji.isNotEmpty()) {
-                        Text(ex.romaji, color = PengoTextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            if (ex.targetText.isNotEmpty()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (ex.speakText.isNotEmpty()) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.VolumeUp,
+                            contentDescription = "Speak",
+                            tint = PengoBlue,
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
-                    Text(ex.targetText, color = PengoTextPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                    Column {
+                        if (ex.romaji.isNotEmpty()) {
+                            Text(ex.romaji, color = PengoBlue, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Text(
+                            text = ex.targetText,
+                            color = PengoTextPrimary,
+                            fontSize = if (ex.targetText.length > 18) 20.sp else 24.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
                 }
+            } else {
+                Text(
+                    text = "You just learned this — pick the right answer!",
+                    color = PengoTextSecondary,
+                    fontSize = 13.5.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
 
     Spacer(Modifier.height(22.dp))
+    val letters = listOf("A", "B", "C", "D")
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ex.options.forEach { option ->
+        ex.options.forEachIndexed { idx, option ->
             val selected = selectedOption == option
-            PengoCard(
-                containerColor = if (selected) PengoBlueBgTint else PengoSurface,
-                borderColor = if (selected) PengoBlue else PengoBorder,
-                lipDepth = 3.dp,
-                onClick = if (!locked) { { onSelect(option) } } else null,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = option,
-                    color = if (selected) PengoBlue else PengoTextPrimary,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)
-                )
-            }
+            val isCode = remember(option) { SubjectExplanations.looksLikeCode(option) }
+            KeycapOptionCard(
+                keyLabel = letters.getOrElse(idx) { "${idx + 1}" },
+                text = option,
+                selected = selected,
+                isCode = isCode,
+                enabled = !locked,
+                onClick = { onSelect(option) }
+            )
         }
     }
 }
@@ -921,21 +1159,106 @@ private fun ListeningBody(
         )
     }
     Spacer(Modifier.height(18.dp))
+    val letters = listOf("A", "B", "C", "D")
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ex.options.forEach { option ->
+        ex.options.forEachIndexed { idx, option ->
             val selected = selectedOption == option
-            PengoCard(
-                containerColor = if (selected) PengoBlueBgTint else PengoSurface,
-                borderColor = if (selected) PengoBlue else PengoBorder,
-                onClick = if (!locked) { { onSelect(option) } } else null,
-                modifier = Modifier.fillMaxWidth()
+            KeycapOptionCard(
+                keyLabel = letters.getOrElse(idx) { "${idx + 1}" },
+                text = option,
+                selected = selected,
+                isCode = false,
+                enabled = !locked,
+                onClick = { onSelect(option) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun KeycapOptionCard(
+    keyLabel: String,
+    text: String,
+    selected: Boolean,
+    isCode: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1.015f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+        label = "mcq_scale"
+    )
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) PengoBlueBgTint else PengoSurface,
+        animationSpec = tween(160),
+        label = "mcq_bg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) PengoBlue else PengoBorder,
+        animationSpec = tween(160),
+        label = "mcq_border"
+    )
+    val badgeBg by animateColorAsState(
+        targetValue = if (selected) PengoBlue else PengoSurfaceAlt,
+        animationSpec = tween(160),
+        label = "mcq_badge_bg"
+    )
+    val badgeText by animateColorAsState(
+        targetValue = if (selected) PengoBg else PengoTextSecondary,
+        animationSpec = tween(160),
+        label = "mcq_badge_text"
+    )
+
+    PengoCard(
+        containerColor = bgColor,
+        borderColor = borderColor,
+        borderWidth = if (selected) 2.dp else 1.5.dp,
+        lipDepth = 3.dp,
+        onClick = if (enabled) onClick else null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(badgeBg)
+                    .border(1.dp, if (selected) PengoBlue else PengoBorder, RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
-                    option,
-                    color = if (selected) PengoBlue else PengoTextPrimary,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)
+                    text = keyLabel,
+                    color = badgeText,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+            Text(
+                text = text,
+                color = if (selected) PengoBlue else PengoTextPrimary,
+                fontSize = if (isCode) 16.sp else 17.sp,
+                fontFamily = if (isCode) FontFamily.Monospace else FontFamily.Default,
+                fontWeight = if (isCode) FontWeight.Bold else FontWeight.ExtraBold,
+                modifier = Modifier.weight(1f)
+            )
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = "Selected",
+                    tint = PengoBlue,
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }
